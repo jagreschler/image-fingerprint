@@ -2,12 +2,18 @@ import sys
 from pathlib import Path
 
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
-from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.commands.undo_renames import UndoRenames
+from image_fingerprint.entry_points.chosen_folder import chosen_folder
+from image_fingerprint.errors.rename_failed import RenameFailed
 
 
-def undo_renames_subcommand(*, undo_path: str, folder: str) -> None:
+def undo_renames_subcommand(
+    *,
+    undo_path: str,
+    folder: str | None = None,
+) -> None:
     renames = _read_undo(undo_path)
+    folder = chosen_folder(given=folder, csv_path=undo_path)
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None

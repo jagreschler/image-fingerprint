@@ -120,8 +120,8 @@ def test_undo_file_records_finished_renames_in_reverse(tmp_path: Path) -> None:
     apply_to(folder, (("a.jpg", "b.jpg"), ("b.jpg", "c.jpg")), undo)
     with undo.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.reader(handle))
-    assert rows[0] == ["old_path", "new_path"]
-    recorded = {tuple(row) for row in rows[1:]}
+    assert rows[0] == ["old_path", "new_path", "folder"]
+    recorded = {(row[0], row[1]) for row in rows[1:]}
     assert recorded == {("b.jpg", "a.jpg"), ("c.jpg", "b.jpg")}
 
 

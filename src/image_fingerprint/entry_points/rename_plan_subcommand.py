@@ -6,9 +6,15 @@ from image_fingerprint.commands.plan_renames import PlanRenames
 from image_fingerprint.commands.read_groups_csv import ReadGroupsCsv
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.commands.write_rename_plan import WriteRenamePlan
+from image_fingerprint.entry_points.chosen_folder import chosen_folder
 
 
-def rename_plan_subcommand(*, groups_csv: str, folder: str, output: str) -> None:
+def rename_plan_subcommand(
+    *,
+    groups_csv: str,
+    output: str,
+    folder: str | None = None,
+) -> None:
     reader = ReadGroupsCsv()
     try:
         files = reader.call(path=groups_csv)
@@ -18,6 +24,7 @@ def rename_plan_subcommand(*, groups_csv: str, folder: str, output: str) -> None
     except ValueError:
         print(f"Not a groups CSV: {groups_csv}", file=sys.stderr)
         raise SystemExit(1) from None
+    folder = chosen_folder(given=folder, csv_path=groups_csv)
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
@@ -30,7 +37,7 @@ def rename_plan_subcommand(*, groups_csv: str, folder: str, output: str) -> None
     )
     writer = WriteRenamePlan()
     try:
-        writer.call(rows=rows, output=output)
+        writer.call(rows=rows, output=output, folder=folder)
     except OSError:
         print(f"Can't write: {output}", file=sys.stderr)
         raise SystemExit(1) from None

@@ -74,7 +74,8 @@ def test_plan_names_a_pair_and_leaves_files_untouched(tmp_path: Path) -> None:
     assert sorted(file_bytes(folder)) == names_before
     assert original_name == f"{guid}-original.JPG"
     assert edited_name == f"{guid}-edited-{stamp}.JPG"
-    assert header == ["old_path", "new_path"]
+    assert header == ["old_path", "new_path", "folder"]
+    assert rows[0]["folder"] == str(folder.resolve())
 
 
 def test_summary_uses_singular_and_plural(tmp_path: Path) -> None:

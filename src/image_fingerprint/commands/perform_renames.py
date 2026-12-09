@@ -19,15 +19,21 @@ class PerformRenames:
             for row in renames
             if row.old_path != row.new_path
         ]
+        resolved_folder = Path(folder).resolve()
         if undo_path is None:
-            return self._finish(folder=folder, pending=pending, writer=None, handle=None)
+            return self._finish(
+                folder=resolved_folder,
+                pending=pending,
+                writer=None,
+                handle=None,
+            )
         handle = Path(undo_path).open("x", encoding="utf-8", newline="")
         try:
             writer = csv.writer(handle)
-            writer.writerow(["old_path", "new_path"])
+            writer.writerow(["old_path", "new_path", "folder"])
             self._flush(handle)
             count = self._finish(
-                folder=folder,
+                folder=resolved_folder,
                 pending=pending,
                 writer=writer,
                 handle=handle,
@@ -61,11 +67,20 @@ class PerformRenames:
                 )
         return finished
 
-    def _complete(self, *, folder, item, remaining, writer, handle, finished) -> int:
+    def _complete(
+        self,
+        *,
+        folder,
+        item,
+        remaining,
+        writer,
+        handle,
+        finished,
+    ) -> int:
         original, current, final = item
         self._move(folder=folder, source=current, destination=final)
         if writer is not None:
-            writer.writerow([final, original])
+            writer.writerow([final, original, str(folder)])
             self._flush(handle)
         remaining.remove(item)
         return finished + 1

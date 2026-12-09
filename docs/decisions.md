@@ -66,6 +66,10 @@ The whole plan is checked before the first rename. If a source file is missing, 
 
 A chain, where A moves to B and B moves to C, is renamed from the free end, so each step lands on a name that is already clear. A swap, where two files trade names, parks one file under a temporary name in the same folder, then finishes both moves. That temporary name is not a row in the undo file. The undo file is created and flushed before the first rename. Each finished planned rename is appended as the reverse pair and flushed, so a crash leaves an undo file for the renames that reached their final names. A rename that fails after that says which move failed and points at the undo file. Failing to create the undo file is a different error, and it names that file. `undo-renames` reads that file and uses the same checks.
 
+## 2026-12-09 — The folder travels with the CSV
+
+`group` scans a folder, then `rename-plan`, `apply-renames`, and `undo-renames` each asked for that folder again. The groups CSV now has a `folder` column, the absolute path that was scanned, on every row. `rename-plan` copies it into the plan CSV, and `apply-renames` copies it into the undo CSV. Each later command reads the column back, so `--folder` is optional. Passing `--folder` overrides the stored path. An older CSV that has no `folder` column still works when `--folder` is passed. If the column is missing and `--folder` is not, the command stops and names the CSV. Nothing is renamed in that case.
+
 ## 2026-12-09 — Real suffixes still carry the GUID
 
 A GUID is the UUID at the start of the filename. A suffix after it, such as `-orig` or `-edit-px`, does not hide the id. The letters are copied as written. A new id is generated only when no file in the group has one.

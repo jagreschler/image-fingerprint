@@ -3,11 +3,18 @@ from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
+from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
 
 
-def apply_renames_subcommand(*, plan_path: str, folder: str, undo_path: str) -> None:
+def apply_renames_subcommand(
+    *,
+    plan_path: str,
+    undo_path: str,
+    folder: str | None = None,
+) -> None:
     renames = _read_plan(plan_path)
+    folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
