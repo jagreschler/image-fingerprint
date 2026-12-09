@@ -101,3 +101,11 @@ Jason was running `group`, then `rename-plan`, then `apply-renames`. `sort FOLDE
 `sort --move-to ROOT` puts each renamed file in `ROOT/<first GUID character>/`. The plan used to look for a clash only in the folder the file already lived in. A name that was free there could still be taken at the real destination, which is common when that folder is inside the folder being scanned and an earlier run already put a file there. Apply then refused the whole plan.
 
 The plan checks the folder the file will land in. With `--move-to`, that is `ROOT/<character>/<name>`. Without it, that is the file's own folder. If an edited name is already on disk there, or already used by another file in this plan, the timestamp in the name moves forward one second and is tried again until it is free. `...-edited-2026-12-02-10-55-04.jpg` becomes `...-edited-2026-12-02-10-55-05.jpg`. The same step replaces the old `-2` and `-3` suffixes for copies that share a modified time in one folder. Only the name changes. The file's modified time stays the same. Apply still refuses a plan that would overwrite a file.
+
+## 2026-12-09 — A correct filename still moves when the folder is wrong
+
+`sort FOLDER --move-to ROOT` used to skip a file whose planned name already matched its current name. The file never got a plan row, so it stayed in the folder it was already in, even when that folder was not `ROOT/<first GUID character>/`. Jason found leftover files in `ToonMe/added-at-start/by-guid/0` after a sort.
+
+A matching filename is not enough to skip the move. The file is left out of the plan only when its full path is already the final destination. With `--move-to`, that destination is `ROOT/<character>/<name>`. If the file is somewhere else, the plan keeps the same filename and apply moves it. A file that is already there produces no row, so running sort again plans nothing. Without `--move-to`, a matching filename still means the file stays put. A group of one photo is still not renamed.
+
+The collision check treats a file that is moving as leaving its current path, so the file does not count as blocking its own slot. The destination is claimed, so a later file does not take the same slot. An edited name that would land on a claimed slot still moves its timestamp forward one second.
