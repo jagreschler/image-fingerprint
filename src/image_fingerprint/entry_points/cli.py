@@ -1,27 +1,28 @@
 import argparse
-import sys
 from importlib.metadata import version
 
-from image_fingerprint.commands.fingerprint_image import FingerprintImage
+from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
+from image_fingerprint.entry_points.compare_subcommand import compare_subcommand
+from image_fingerprint.entry_points.fingerprint_subcommand import (
+    fingerprint_subcommand,
+)
 
 
 def main() -> None:
     package_version = version("image-fingerprint")
     parser = build_parser(package_version=package_version)
     arguments = parser.parse_args()
-    if arguments.command != "fingerprint":
-        parser.print_help()
+    if arguments.command == "fingerprint":
+        fingerprint_subcommand(path=arguments.path)
         return
-    command = FingerprintImage()
-    try:
-        fingerprint = command.call(path=arguments.path)
-    except FileNotFoundError:
-        print(f"No such file: {arguments.path}", file=sys.stderr)
-        raise SystemExit(1) from None
-    except ValueError:
-        print(f"Not an image: {arguments.path}", file=sys.stderr)
-        raise SystemExit(1) from None
-    print(fingerprint)
+    if arguments.command == "compare":
+        compare_subcommand(
+            first_path=arguments.path_a,
+            second_path=arguments.path_b,
+            threshold=arguments.threshold,
+        )
+        return
+    parser.print_help()
 
 
 def build_parser(*, package_version: str) -> argparse.ArgumentParser:
@@ -40,6 +41,26 @@ def build_parser(*, package_version: str) -> argparse.ArgumentParser:
         help="Print the perceptual hash of one image.",
     )
     fingerprint_parser.add_argument("path", help="Path to an image file.")
+    compare_parser = subcommands.add_parser(
+        "compare",
+        help="Compare two images by fingerprint distance.",
+    )
+    compare_parser.add_argument(
+        "path_a",
+        metavar="PATH_A",
+        help="Path to the first image.",
+    )
+    compare_parser.add_argument(
+        "path_b",
+        metavar="PATH_B",
+        help="Path to the second image.",
+    )
+    compare_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
     return parser
 
 
