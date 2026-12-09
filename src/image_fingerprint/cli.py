@@ -1,11 +1,9 @@
 import argparse
-
-from image_fingerprint.print_version import PrintVersion
+from importlib.metadata import version
 
 
 def main() -> None:
-    command = PrintVersion()
-    package_version = command.call(package_name="image-fingerprint")
+    package_version = version("image-fingerprint")
     parser = build_parser(package_version=package_version)
     parser.parse_args()
     parser.print_help()

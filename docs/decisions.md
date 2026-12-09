@@ -1,6 +1,6 @@
 # Decisions
 
-## 2026-12-09 — New repo, src layout, Git flow
+## 2026-12-08 — New repo, src layout, Git flow
 
 This work lives in a new repository so the fingerprint library can be installed and tested on its own, apart from any photo app that uses it later.
 
