@@ -6,6 +6,7 @@ from image_fingerprint.entry_points.compare_subcommand import compare_subcommand
 from image_fingerprint.entry_points.fingerprint_subcommand import (
     fingerprint_subcommand,
 )
+from image_fingerprint.entry_points.group_subcommand import group_subcommand
 
 
 def main() -> None:
@@ -19,6 +20,13 @@ def main() -> None:
         compare_subcommand(
             first_path=arguments.path_a,
             second_path=arguments.path_b,
+            threshold=arguments.threshold,
+        )
+        return
+    if arguments.command == "group":
+        group_subcommand(
+            folder=arguments.folder,
+            output=arguments.output,
             threshold=arguments.threshold,
         )
         return
@@ -56,6 +64,22 @@ def build_parser(*, package_version: str) -> argparse.ArgumentParser:
         help="Path to the second image.",
     )
     compare_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
+    group_parser = subcommands.add_parser(
+        "group",
+        help="Group similar photos in a folder into a CSV.",
+    )
+    group_parser.add_argument("folder", help="Folder of photos to group.")
+    group_parser.add_argument(
+        "--output",
+        required=True,
+        help="CSV file to write.",
+    )
+    group_parser.add_argument(
         "--threshold",
         type=int,
         default=DEFAULT_THRESHOLD,
