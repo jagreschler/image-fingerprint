@@ -1,6 +1,6 @@
 # image-fingerprint
 
-`image-fingerprint` builds a perceptual hash for one photo. `image-fingerprint fingerprint PATH` prints that hash. Grouping similar photos into a CSV comes in a later change.
+`image-fingerprint` builds a perceptual hash for one photo and compares two photos by that hash. `image-fingerprint fingerprint PATH` prints one hash. `image-fingerprint compare PATH_A PATH_B` prints how many bits differ and whether that is the same picture. Grouping similar photos into a CSV comes in a later change.
 
 ## Setup
 
@@ -11,7 +11,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-`pip install -e ".[dev]"` installs this project in place, so edits show up without reinstalling, and it also installs pytest. After that, `image-fingerprint --version` prints the installed package version, `image-fingerprint --help` shows the command options, and `image-fingerprint fingerprint PATH` prints one image's hash.
+`pip install -e ".[dev]"` installs this project in place, so edits show up without reinstalling, and it also installs pytest. After that, `image-fingerprint --version` prints the installed package version, and `image-fingerprint --help` shows the command options. `image-fingerprint fingerprint PATH` prints one image's hash. `image-fingerprint compare PATH_A PATH_B` prints a line such as `distance 3: same picture`. `--threshold N` sets how many differing bits still count as a match. The default is 8.
 
 ## Glossary
 

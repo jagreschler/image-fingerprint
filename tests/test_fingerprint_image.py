@@ -1,7 +1,9 @@
 import subprocess
 from pathlib import Path
 
+from image_fingerprint.commands.compare_fingerprints import CompareFingerprints
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
+from tests.cli_assertions import assert_one_line_cli_error
 from tests.image_builders import (
     save_checkerboard,
     save_flat_with_stripe,
@@ -10,11 +12,6 @@ from tests.image_builders import (
 
 FEW_BITS = 4
 MANY_BITS = 16
-
-
-def hamming_distance(left: str, right: str) -> int:
-    difference = int(left, 16) ^ int(right, 16)
-    return difference.bit_count()
 
 
 def test_fingerprint_is_16_lowercase_hex_characters(tmp_path: Path) -> None:
@@ -40,8 +37,12 @@ def test_resized_copy_stays_within_a_few_bits(tmp_path: Path) -> None:
     command = FingerprintImage()
     original_fingerprint = command.call(path=str(original_path))
     resized_fingerprint = command.call(path=str(resized_path))
-    distance = hamming_distance(original_fingerprint, resized_fingerprint)
-    assert distance <= FEW_BITS
+    compare = CompareFingerprints()
+    comparison = compare.call(
+        first=original_fingerprint,
+        second=resized_fingerprint,
+    )
+    assert comparison.distance <= FEW_BITS
 
 
 def test_different_images_differ_by_many_bits(tmp_path: Path) -> None:
@@ -50,8 +51,12 @@ def test_different_images_differ_by_many_bits(tmp_path: Path) -> None:
     command = FingerprintImage()
     checker_fingerprint = command.call(path=str(checker_path))
     stripe_fingerprint = command.call(path=str(stripe_path))
-    distance = hamming_distance(checker_fingerprint, stripe_fingerprint)
-    assert distance >= MANY_BITS
+    compare = CompareFingerprints()
+    comparison = compare.call(
+        first=checker_fingerprint,
+        second=stripe_fingerprint,
+    )
+    assert comparison.distance >= MANY_BITS
 
 
 def test_cli_prints_the_fingerprint(tmp_path: Path) -> None:
@@ -66,21 +71,6 @@ def test_cli_prints_the_fingerprint(tmp_path: Path) -> None:
     assert completed.returncode == 0
     assert completed.stdout == f"{fingerprint}\n"
     assert completed.stderr == ""
-
-
-def assert_one_line_cli_error(
-    completed: subprocess.CompletedProcess[str],
-    path: Path,
-    word: str,
-) -> None:
-    error_line = completed.stderr.strip()
-    assert completed.returncode != 0
-    assert completed.stdout == ""
-    assert "\n" not in error_line
-    assert error_line != ""
-    assert "Traceback" not in completed.stderr
-    assert word in error_line.lower()
-    assert str(path) in error_line
 
 
 def test_cli_missing_file_exits_with_an_error(tmp_path: Path) -> None:

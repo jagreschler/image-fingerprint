@@ -31,3 +31,11 @@ A fingerprint has to treat a resized photo as the same picture. A hash of the fi
 **phash** (perceptual hash) shrinks the image to a coarse light-and-dark pattern and stores that pattern in 64 bits. `imagehash.phash` is the function that does this, on a picture Pillow has opened. Photos that look alike differ by only a few bits. Photos that look different differ by many bits. That bit count is the Hamming distance.
 
 Those 64 bits are written as 16 lowercase hexadecimal characters, with no prefix. Hex is plain text, it is short, and the same fingerprint is always the same 16 characters. Two fingerprints can be compared as text, or by counting the bits that differ.
+
+## 2026-12-09 — Hamming distance, default threshold 8
+
+A match means "these look like the same picture," not "these strings are identical." A resized copy can flip a few bits and still be the same photo, so comparing the hex text for equality would call that copy a different picture.
+
+**Hamming distance** is the number of bits that differ. The command XORs the two 64-bit values and counts the 1 bits with `int.bit_count()`. Distance 0 means the fingerprints are the same. A small distance means the pictures look alike. A large distance means they do not.
+
+The default threshold is 8. Distance 8 or less is a match, and 9 is not. Eight leaves room for a resize, and it still keeps a checkerboard and a stripe apart. The threshold is an argument (`--threshold` on the command line) so a caller can choose a stricter or looser limit.
