@@ -88,6 +88,19 @@ def test_missing_undo_csv_is_one_line(tmp_path: Path) -> None:
     assert_one_line_cli_error(completed, missing, "file")
 
 
+def test_missing_undo_directory_blames_the_undo_file(tmp_path: Path) -> None:
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    place(folder, "a.jpg", b"aaa")
+    before = file_bytes(folder)
+    plan = tmp_path / "plan.csv"
+    write_plan(plan, (("a.jpg", "b.jpg"),))
+    undo = tmp_path / "missing" / "undo.csv"
+    completed = run_apply(plan, folder, undo)
+    assert_one_line_cli_error(completed, undo, "write")
+    assert file_bytes(folder) == before
+
+
 def test_bad_undo_csv_is_one_line(tmp_path: Path) -> None:
     folder = tmp_path / "photos"
     folder.mkdir()

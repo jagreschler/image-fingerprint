@@ -2,6 +2,7 @@ import csv
 import os
 from pathlib import Path
 
+from image_fingerprint.commands.rename_failed import RenameFailed
 from image_fingerprint.value_objects.file_rename import FileRename
 
 
@@ -94,8 +95,15 @@ class PerformRenames:
         source_path = Path(folder) / source
         destination_path = Path(folder) / destination
         if destination_path.exists():
-            raise FileExistsError(destination)
-        source_path.rename(destination_path)
+            self._failed(source=source, destination=destination, reason="File exists")
+        try:
+            source_path.rename(destination_path)
+        except OSError as error:
+            reason = str(error).strip() or error.__class__.__name__
+            self._failed(source=source, destination=destination, reason=reason)
+
+    def _failed(self, *, source: str, destination: str, reason: str) -> None:
+        raise RenameFailed(old_path=source, new_path=destination, reason=reason)
 
     def _flush(self, handle) -> None:
         handle.flush()

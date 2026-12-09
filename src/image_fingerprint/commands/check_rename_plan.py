@@ -41,6 +41,10 @@ class CheckRenamePlan:
             seen_new.add(row.new_path)
             return
         seen_new.add(row.new_path)
+        parent = Path(row.new_path).parent
+        parent_path = root / parent
+        if parent.as_posix() != "." and not parent_path.is_dir():
+            problems.append(f"Missing folder: {parent.as_posix()}")
         destination = root / row.new_path
         blocked = destination.exists() and row.new_path not in moving_away
         if blocked:

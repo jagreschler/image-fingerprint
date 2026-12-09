@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
+from image_fingerprint.commands.rename_failed import RenameFailed
 from image_fingerprint.commands.undo_renames import UndoRenames
 
 
@@ -11,7 +12,14 @@ def undo_renames_subcommand(*, undo_path: str, folder: str) -> None:
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
     command = UndoRenames()
-    result = command.call(folder=folder, renames=renames)
+    try:
+        result = command.call(folder=folder, renames=renames)
+    except RenameFailed as error:
+        print(
+            f"Restore failed: {error.old_path} -> {error.new_path} ({error.reason})",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from None
     if result.problems:
         for line in result.problems:
             print(line, file=sys.stderr)

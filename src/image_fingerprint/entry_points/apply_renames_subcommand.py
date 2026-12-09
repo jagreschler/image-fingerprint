@@ -3,6 +3,7 @@ from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
+from image_fingerprint.commands.rename_failed import RenameFailed
 
 
 def apply_renames_subcommand(*, plan_path: str, folder: str, undo_path: str) -> None:
@@ -13,6 +14,13 @@ def apply_renames_subcommand(*, plan_path: str, folder: str, undo_path: str) -> 
     command = ApplyRenames()
     try:
         result = command.call(folder=folder, renames=renames, undo_path=undo_path)
+    except RenameFailed as error:
+        print(
+            f"Rename failed: {error.old_path} -> {error.new_path} ({error.reason}). "
+            f"Undo file lists what was done: {undo_path}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from None
     except OSError:
         print(f"Can't write: {undo_path}", file=sys.stderr)
         raise SystemExit(1) from None
