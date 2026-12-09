@@ -19,7 +19,7 @@ dev = [
 ]
 
 [project.scripts]
-image-fingerprint = "image_fingerprint.cli:main"
+image-fingerprint = "image_fingerprint.entry_points.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
