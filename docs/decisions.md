@@ -76,7 +76,7 @@ A chain, where A moves to B and B moves to C, is renamed from the free end, so e
 
 ## 2026-12-09 — Move renamed photos into GUID folders
 
-Jason keeps photos in sixteen folders named `0` through `9` and `a` through `f`, one for the first character of the GUID. `apply-renames --move-to ROOT` renames each planned file and moves it to `ROOT/<that letter>/<new name>`. The letter is written in lowercase, and the folder is created when it is missing. A file that already sits in that folder is only renamed. Photos that are not in the plan stay where they are. Without `--move-to`, files are still renamed inside the folder they are in.
+Jason keeps photos in sixteen folders named `0` through `9` and `a` through `f`, one for the first character of the GUID. `apply-renames --move-to ROOT` renames each planned file and moves it to `ROOT/<that character>/<new name>`. The character is written in lowercase, and the folder is created when it is missing. A file that already sits in that folder is only renamed. Photos that are not in the plan stay where they are. Without `--move-to`, files are still renamed inside the folder they are in.
 
 Every destination is checked before the first rename. If a destination file is already there, or two files would land on the same path, nothing changes. The undo file records where each file went and the original path it came from, so `undo-renames` can put it back in the original folder with its original name. An undo file from a rename that did not move still uses paths relative to one folder.
 

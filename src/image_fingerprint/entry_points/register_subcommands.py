@@ -80,7 +80,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     apply_parser.add_argument(
         "--move-to",
-        help="Also move each renamed file into ROOT/<first guid letter>/.",
+        help="Also move each renamed file into ROOT/<first GUID character>/.",
     )
     undo_parser = subcommands.add_parser(
         "undo-renames",

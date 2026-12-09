@@ -8,6 +8,7 @@ from image_fingerprint.commands.plan_guid_moves import PlanGuidMoves
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
+from image_fingerprint.value_objects.file_rename import FileRename
 
 
 def apply_renames_subcommand(
@@ -47,7 +48,12 @@ def apply_renames_subcommand(
     print(f"Renamed {result.renamed} {word} -> undo: {undo_file}")
 
 
-def _moves(*, folder: str, root: str | None, renames):
+def _moves(
+    *,
+    folder: str,
+    root: str | None,
+    renames: tuple[FileRename, ...],
+) -> tuple[FileRename, ...]:
     if root is None:
         return renames
     planner = PlanGuidMoves()
@@ -58,7 +64,7 @@ def _moves(*, folder: str, root: str | None, renames):
         raise SystemExit(1) from None
 
 
-def _read_plan(plan_path: str):
+def _read_plan(plan_path: str) -> tuple[FileRename, ...]:
     reader = ReadFileRenames()
     try:
         return reader.call(path=plan_path)

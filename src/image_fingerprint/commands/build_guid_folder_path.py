@@ -9,6 +9,6 @@ class BuildGuidFolderPath:
         guid = reader.call(filename=filename)
         if guid is None:
             raise ValueError(filename)
-        letter = guid[0].lower()
-        destination = Path(root).resolve() / letter / Path(filename).name
+        character = guid[0].lower()
+        destination = Path(root).resolve() / character / Path(filename).name
         return str(destination)
