@@ -1,0 +1,91 @@
+from pathlib import Path
+
+from image_fingerprint.value_objects.grouped_file import GroupedFile
+from tests.plan_rename_helpers import GUID, NEWER, OLDER, OTHER, SAME, place, plan
+
+
+def test_oldest_file_is_the_original_and_extension_case_stays(tmp_path: Path) -> None:
+    place(tmp_path, "trip/newer.JPG", "trip/older.jpeg")
+    files = (
+        GroupedFile(group=1, path="trip/newer.JPG"),
+        GroupedFile(group=1, path="trip/older.jpeg"),
+    )
+    rows, _guids = plan(
+        tmp_path,
+        files,
+        guids=(GUID,),
+        times={"trip/older.jpeg": OLDER, "trip/newer.JPG": NEWER},
+    )
+    planned = {row.old_path: row.new_path for row in rows}
+    assert planned["trip/older.jpeg"] == f"trip/{GUID}-original.jpeg"
+    assert planned["trip/newer.JPG"] == (
+        f"trip/{GUID}-edited-2021-06-07-08-09-10.JPG"
+    )
+
+
+def test_an_existing_original_stays_the_original_even_if_newer(tmp_path: Path) -> None:
+    place(tmp_path, "shot.JPG", "keep-original.JPG")
+    files = (
+        GroupedFile(group=1, path="shot.JPG"),
+        GroupedFile(group=1, path="keep-original.JPG"),
+    )
+    rows, _guids = plan(
+        tmp_path,
+        files,
+        guids=(GUID,),
+        times={"shot.JPG": OLDER, "keep-original.JPG": NEWER},
+    )
+    planned = {row.old_path: row.new_path for row in rows}
+    assert planned["keep-original.JPG"] == f"{GUID}-original.JPG"
+    assert planned["shot.JPG"] == f"{GUID}-edited-2020-01-02-03-04-05.JPG"
+
+
+def test_same_second_edits_gain_a_numeric_suffix(tmp_path: Path) -> None:
+    place(tmp_path, "a.JPG", "b.JPG", "c.JPG", "d.JPG")
+    files = tuple(
+        GroupedFile(group=1, path=name) for name in ("d.JPG", "b.JPG", "c.JPG", "a.JPG")
+    )
+    times = {name: SAME for name in ("a.JPG", "b.JPG", "c.JPG", "d.JPG")}
+    rows, _guids = plan(tmp_path, files, guids=(GUID,), times=times)
+    planned = {row.old_path: row.new_path for row in rows}
+    stamp = "2020-01-02-03-04-05"
+    assert planned["a.JPG"] == f"{GUID}-original.JPG"
+    assert planned["b.JPG"] == f"{GUID}-edited-{stamp}.JPG"
+    assert planned["c.JPG"] == f"{GUID}-edited-{stamp}-2.JPG"
+    assert planned["d.JPG"] == f"{GUID}-edited-{stamp}-3.JPG"
+
+
+def test_an_existing_guid_is_reused(tmp_path: Path) -> None:
+    place(tmp_path, f"{GUID}.JPG", "shot.JPG")
+    files = (
+        GroupedFile(group=1, path=f"{GUID}.JPG"),
+        GroupedFile(group=1, path="shot.JPG"),
+    )
+    rows, guids = plan(
+        tmp_path,
+        files,
+        guids=(OTHER,),
+        times={f"{GUID}.JPG": NEWER, "shot.JPG": OLDER},
+    )
+    planned = {row.old_path: row.new_path for row in rows}
+    assert guids.calls == 0
+    assert planned["shot.JPG"] == f"{GUID}-original.JPG"
+    assert GUID in planned[f"{GUID}.JPG"]
+    assert OTHER not in planned[f"{GUID}.JPG"]
+
+
+def test_a_file_already_named_correctly_has_no_row(tmp_path: Path) -> None:
+    original = f"{GUID}-original.JPG"
+    place(tmp_path, original, "shot.JPG")
+    files = (
+        GroupedFile(group=1, path=original),
+        GroupedFile(group=1, path="shot.JPG"),
+    )
+    rows, guids = plan(
+        tmp_path,
+        files,
+        times={original: NEWER, "shot.JPG": OLDER},
+    )
+    assert guids.calls == 0
+    assert [row.old_path for row in rows] == ["shot.JPG"]
+    assert rows[0].new_path == f"{GUID}-edited-2020-01-02-03-04-05.JPG"

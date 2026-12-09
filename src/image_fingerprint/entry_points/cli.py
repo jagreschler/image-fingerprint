@@ -7,6 +7,9 @@ from image_fingerprint.entry_points.fingerprint_subcommand import (
     fingerprint_subcommand,
 )
 from image_fingerprint.entry_points.group_subcommand import group_subcommand
+from image_fingerprint.entry_points.rename_plan_subcommand import (
+    rename_plan_subcommand,
+)
 
 
 def main() -> None:
@@ -28,6 +31,13 @@ def main() -> None:
             folder=arguments.folder,
             output=arguments.output,
             threshold=arguments.threshold,
+        )
+        return
+    if arguments.command == "rename-plan":
+        rename_plan_subcommand(
+            groups_csv=arguments.groups_csv,
+            folder=arguments.folder,
+            output=arguments.output,
         )
         return
     parser.print_help()
@@ -84,6 +94,25 @@ def build_parser(*, package_version: str) -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
+    )
+    rename_plan_parser = subcommands.add_parser(
+        "rename-plan",
+        help="Write a preview of new photo names.",
+    )
+    rename_plan_parser.add_argument(
+        "groups_csv",
+        metavar="GROUPS_CSV",
+        help="Groups CSV from the group command.",
+    )
+    rename_plan_parser.add_argument(
+        "--folder",
+        required=True,
+        help="Folder the group paths are relative to.",
+    )
+    rename_plan_parser.add_argument(
+        "--output",
+        required=True,
+        help="CSV file to write.",
     )
     return parser
 

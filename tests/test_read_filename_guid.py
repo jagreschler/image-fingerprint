@@ -1,0 +1,33 @@
+import pytest
+
+from image_fingerprint.commands.read_filename_guid import ReadFilenameGuid
+
+GUID = "6a3c314e-2ce5-425d-8899-aa5b01072e4a"
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        f"{GUID}.JPG",
+        f"{GUID}-original.jpg",
+        f"trip/{GUID}-edited-2020-01-02-03-04-05.JPEG",
+        f"{GUID}-edited-2020-01-02-03-04-05-2.jpg",
+    ],
+)
+def test_guid_names_yield_that_guid(filename: str) -> None:
+    command = ReadFilenameGuid()
+    assert command.call(filename=filename) == GUID
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "IMG_0001.JPG",
+        f"{GUID.upper()}.jpg",
+        f"copy-{GUID}.jpg",
+        f"{GUID}-original-extra.jpg",
+    ],
+)
+def test_other_names_have_no_guid(filename: str) -> None:
+    command = ReadFilenameGuid()
+    assert command.call(filename=filename) is None

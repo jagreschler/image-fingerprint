@@ -1,6 +1,6 @@
 # Command line
 
-The `image-fingerprint` command is the way to run this package from the terminal. `--version` prints the version that was installed. `--help` prints a short description of the command and the options it accepts. `fingerprint PATH` prints the perceptual hash of one image. `compare PATH_A PATH_B` prints the bit distance and whether the two images match. `group FOLDER --output groups.csv` writes groups of similar JPEGs and does not change the photos. The files for each feature are listed in `docs/features.md`.
+The `image-fingerprint` command is the way to run this package from the terminal. `--version` prints the version that was installed. `--help` prints a short description of the command and the options it accepts. `fingerprint PATH` prints the perceptual hash of one image. `compare PATH_A PATH_B` prints the bit distance and whether the two images match. `group FOLDER --output groups.csv` writes groups of similar JPEGs and does not change the photos. `rename-plan GROUPS_CSV --folder FOLDER --output plan.csv` writes a preview of new names and does not rename the photos. The files for each feature are listed in `docs/features.md`.
 
 ## Main files
 
@@ -8,4 +8,5 @@ The `image-fingerprint` command is the way to run this package from the terminal
 - `src/image_fingerprint/entry_points/fingerprint_subcommand.py`
 - `src/image_fingerprint/entry_points/compare_subcommand.py`
 - `src/image_fingerprint/entry_points/group_subcommand.py`
+- `src/image_fingerprint/entry_points/rename_plan_subcommand.py`
 - `tests/test_cli.py`
