@@ -39,3 +39,9 @@ A match means "these look like the same picture," not "these strings are identic
 **Hamming distance** is the number of bits that differ. The command XORs the two 64-bit values and counts the 1 bits with `int.bit_count()`. Distance 0 means the fingerprints are the same. A small distance means the pictures look alike. A large distance means they do not.
 
 The default threshold is 8. Distance 8 or less is a match, and 9 is not. Eight leaves room for a resize, and it still keeps a checkerboard and a stripe apart. The threshold is an argument (`--threshold` on the command line) so a caller can choose a stricter or looser limit.
+
+## 2026-12-09 — Single linkage, written to a CSV
+
+Photos of one scene often form a chain. A crop looks like the original, and a smaller copy looks like the crop, but the crop and another edit can sit farther apart than the threshold. **Single linkage** puts two photos in the same group when their fingerprints are within the threshold, or when a chain of photos connects them. Each pair is checked. Union-find records which photos belong together.
+
+The command writes that result to a CSV and leaves every photo where it is. The file is a list a person can open, sort, and check. Moving or renaming would risk the only copy of a picture. The columns are `group`, `path`, and `fingerprint`. Group numbers start at 1, in the order of each group's first photo after the paths are sorted. A photo with no partner is still a row, in a group of its own.
