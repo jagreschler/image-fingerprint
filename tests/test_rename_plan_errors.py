@@ -2,6 +2,8 @@ import csv
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from tests.cli_assertions import assert_one_line_cli_error
 
 
@@ -77,3 +79,32 @@ def test_unwritable_output_exits_with_an_error(tmp_path: Path) -> None:
         text=True,
     )
     assert_one_line_cli_error(completed, output, "write")
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "name,file\n1,a.JPG\n",
+        "group,path\nnope,a.JPG\n",
+    ],
+)
+def test_bad_groups_csv_exits_with_an_error(tmp_path: Path, contents: str) -> None:
+    groups = tmp_path / "groups.csv"
+    groups.write_text(contents, encoding="utf-8")
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    output = tmp_path / "plan.csv"
+    completed = subprocess.run(
+        [
+            "image-fingerprint",
+            "rename-plan",
+            str(groups),
+            "--folder",
+            str(folder),
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert_one_line_cli_error(completed, groups, "csv")

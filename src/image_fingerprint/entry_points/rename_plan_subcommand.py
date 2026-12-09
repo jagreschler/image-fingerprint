@@ -15,6 +15,9 @@ def rename_plan_subcommand(*, groups_csv: str, folder: str, output: str) -> None
     except FileNotFoundError:
         print(f"No such file: {groups_csv}", file=sys.stderr)
         raise SystemExit(1) from None
+    except ValueError:
+        print(f"Not a groups CSV: {groups_csv}", file=sys.stderr)
+        raise SystemExit(1) from None
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None

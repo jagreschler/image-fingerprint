@@ -23,7 +23,6 @@ def test_guid_names_yield_that_guid(filename: str) -> None:
     "filename",
     [
         "IMG_0001.JPG",
-        f"{GUID.upper()}.jpg",
         f"copy-{GUID}.jpg",
         f"{GUID}-original-extra.jpg",
     ],
@@ -31,3 +30,9 @@ def test_guid_names_yield_that_guid(filename: str) -> None:
 def test_other_names_have_no_guid(filename: str) -> None:
     command = ReadFilenameGuid()
     assert command.call(filename=filename) is None
+
+
+def test_uppercase_non_v4_guid_is_returned_as_written() -> None:
+    guid = "AAAAAAAA-BBBB-1CCC-0DDD-EEEEEEEEEEEE"
+    command = ReadFilenameGuid()
+    assert command.call(filename=f"{guid}-edited.JPG") == guid

@@ -74,6 +74,27 @@ def test_an_existing_guid_is_reused(tmp_path: Path) -> None:
     assert OTHER not in planned[f"{GUID}.JPG"]
 
 
+def test_sorted_original_and_edit_stay_and_the_new_file_is_an_edit(
+    tmp_path: Path,
+) -> None:
+    original = f"{GUID}-original.JPG"
+    edited = f"{GUID}-edited.JPG"
+    place(tmp_path, original, edited, "new.JPG")
+    files = (
+        GroupedFile(group=1, path=original),
+        GroupedFile(group=1, path=edited),
+        GroupedFile(group=1, path="new.JPG"),
+    )
+    rows, guids = plan(
+        tmp_path,
+        files,
+        times={original: OLDER, edited: NEWER, "new.JPG": NEWER},
+    )
+    assert guids.calls == 0
+    assert [row.old_path for row in rows] == ["new.JPG"]
+    assert rows[0].new_path == f"{GUID}-edited-2021-06-07-08-09-10.JPG"
+
+
 def test_a_file_already_named_correctly_has_no_row(tmp_path: Path) -> None:
     original = f"{GUID}-original.JPG"
     place(tmp_path, original, "shot.JPG")
