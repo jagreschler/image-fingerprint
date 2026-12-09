@@ -82,6 +82,21 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         "--move-to",
         help="Also move each renamed file into ROOT/<first GUID character>/.",
     )
+    sort_parser = subcommands.add_parser(
+        "sort",
+        help="Group a folder, plan new names, and rename the photos.",
+    )
+    sort_parser.add_argument("folder", help="Folder of photos to sort.")
+    sort_parser.add_argument(
+        "--move-to",
+        help="Also move each renamed file into ROOT/<first GUID character>/.",
+    )
+    sort_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
     undo_parser = subcommands.add_parser(
         "undo-renames",
         help="Reverse renames recorded in an undo CSV.",

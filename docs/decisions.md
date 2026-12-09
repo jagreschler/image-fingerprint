@@ -87,3 +87,7 @@ A GUID is the UUID at the start of the filename. A suffix after it, such as `-or
 The original is the file whose suffix after that GUID is `-orig` or `-original`, in any case, even when an edit is older. A name that merely ends in `-original` and has no GUID is still treated as the original. When nothing is marked, the oldest file is the original, and an existing `-edited` name is not chosen for that role.
 
 A marked original is written as `<guid>-original` plus the extension it already has. Every other unsorted file, including `-edit-px`, `-edit-px-01`, and a bare `<guid>.ext`, is `<guid>-edited-YYYY-MM-DD-HH-mm-SS`. Two of those saved in the same second still get `-2`, then `-3`. A file that is already exactly `<guid>-original` or `<guid>-edited...` keeps that name.
+
+## 2026-12-09 — One command sorts a folder
+
+Jason was running `group`, then `rename-plan`, then `apply-renames`. `sort FOLDER` runs those three in that order and prints the same three summary lines. It writes the same timestamped groups, plan, and undo files in the current directory. `--move-to ROOT` is passed to the rename step, and `--threshold N` is passed to grouping. If the plan has nothing to rename, or a safety check fails, `sort` stops and does not rename anything. `undo-renames` on the undo file puts every file back.
