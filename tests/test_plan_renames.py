@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 
 from image_fingerprint.value_objects.grouped_file import GroupedFile
@@ -52,6 +53,39 @@ def test_same_second_edits_move_forward_one_second(tmp_path: Path) -> None:
     assert planned["b.JPG"] == f"{GUID}-edited-2020-01-02-03-04-05.JPG"
     assert planned["c.JPG"] == f"{GUID}-edited-2020-01-02-03-04-06.JPG"
     assert planned["d.JPG"] == f"{GUID}-edited-2020-01-02-03-04-07.JPG"
+
+
+def test_edits_one_second_apart_keep_three_unique_names(tmp_path: Path) -> None:
+    place(tmp_path, "original.JPG", "a.JPG", "b.JPG", "c.JPG")
+    at_four = datetime(2020, 1, 2, 3, 4, 4)
+    at_five = datetime(2020, 1, 2, 3, 4, 5)
+    files = tuple(
+        GroupedFile(group=1, path=name)
+        for name in ("original.JPG", "a.JPG", "b.JPG", "c.JPG")
+    )
+    rows, _guids = plan(
+        tmp_path,
+        files,
+        guids=(GUID,),
+        times={
+            "original.JPG": datetime(2019, 1, 1),
+            "a.JPG": at_four,
+            "b.JPG": at_four,
+            "c.JPG": at_five,
+        },
+    )
+    planned = {row.old_path: row.new_path for row in rows}
+    assert len(rows) == 4
+    assert planned["original.JPG"] == f"{GUID}-original.JPG"
+    assert {
+        planned["a.JPG"],
+        planned["b.JPG"],
+        planned["c.JPG"],
+    } == {
+        f"{GUID}-edited-2020-01-02-03-04-04.JPG",
+        f"{GUID}-edited-2020-01-02-03-04-05.JPG",
+        f"{GUID}-edited-2020-01-02-03-04-06.JPG",
+    }
 
 
 def test_an_existing_guid_is_reused(tmp_path: Path) -> None:

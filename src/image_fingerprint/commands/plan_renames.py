@@ -2,8 +2,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from image_fingerprint.commands.build_guid_folder_path import BuildGuidFolderPath
 from image_fingerprint.commands.build_planned_names import BuildPlannedNames
+from image_fingerprint.commands.build_rename_destination import BuildRenameDestination
 from image_fingerprint.commands.find_name_collision import FindNameCollision
 from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
@@ -47,6 +47,7 @@ class PlanRenames:
             for row in planned:
                 reserved.add(row.new_path)
                 self._remember_destination(
+                    folder=folder,
                     move_to=move_to,
                     new_path=row.new_path,
                     destinations=destinations,
@@ -78,9 +79,13 @@ class PlanRenames:
         guid = resolver.call(members=members, new_guid=new_guid, times=times)
         namer = BuildPlannedNames()
         named = namer.call(members=members, guid=guid, times=times)
-        if move_to is not None:
-            shifter = ShiftTakenEditedNames()
-            named = shifter.call(root=move_to, named=named, taken=taken)
+        shifter = ShiftTakenEditedNames()
+        named = shifter.call(
+            folder=folder,
+            move_to=move_to,
+            named=named,
+            taken=taken,
+        )
         if self._blocked(folder=folder, named=named, reserved=reserved):
             print(f"Skipping group {group}: name already used", file=sys.stderr)
             return ()
@@ -96,15 +101,17 @@ class PlanRenames:
     def _remember_destination(
         self,
         *,
+        folder: str,
         move_to: str | None,
         new_path: str,
         destinations: set[str],
     ) -> None:
-        if move_to is None:
-            return
-        builder = BuildGuidFolderPath()
-        filename = Path(new_path).name
-        destination = builder.call(root=move_to, filename=filename)
+        locator = BuildRenameDestination()
+        destination = locator.call(
+            folder=folder,
+            move_to=move_to,
+            relative_path=new_path,
+        )
         destinations.add(destination)
 
     def _times(
