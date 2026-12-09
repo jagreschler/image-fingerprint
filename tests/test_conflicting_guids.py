@@ -29,7 +29,7 @@ def test_three_guids_collapse_to_the_oldest_and_names_stay_unique(
     assert guids.calls == 0
     assert planned[oldest] == f"{OLDEST}-original.jpg"
     assert planned[middle] == f"{OLDEST}-edited-{stamp}.jpg"
-    assert planned[newest] == f"{OLDEST}-edited-{stamp}-2.jpg"
+    assert planned[newest] == f"{OLDEST}-edited-2021-06-07-08-09-11.jpg"
     assert len(set(planned.values())) == 3
 
 

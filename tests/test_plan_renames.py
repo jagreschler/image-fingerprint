@@ -40,7 +40,7 @@ def test_an_existing_original_stays_the_original_even_if_newer(tmp_path: Path) -
     assert planned["shot.JPG"] == f"{GUID}-edited-2020-01-02-03-04-05.JPG"
 
 
-def test_same_second_edits_gain_a_numeric_suffix(tmp_path: Path) -> None:
+def test_same_second_edits_move_forward_one_second(tmp_path: Path) -> None:
     place(tmp_path, "a.JPG", "b.JPG", "c.JPG", "d.JPG")
     files = tuple(
         GroupedFile(group=1, path=name) for name in ("d.JPG", "b.JPG", "c.JPG", "a.JPG")
@@ -48,11 +48,10 @@ def test_same_second_edits_gain_a_numeric_suffix(tmp_path: Path) -> None:
     times = {name: SAME for name in ("a.JPG", "b.JPG", "c.JPG", "d.JPG")}
     rows, _guids = plan(tmp_path, files, guids=(GUID,), times=times)
     planned = {row.old_path: row.new_path for row in rows}
-    stamp = "2020-01-02-03-04-05"
     assert planned["a.JPG"] == f"{GUID}-original.JPG"
-    assert planned["b.JPG"] == f"{GUID}-edited-{stamp}.JPG"
-    assert planned["c.JPG"] == f"{GUID}-edited-{stamp}-2.JPG"
-    assert planned["d.JPG"] == f"{GUID}-edited-{stamp}-3.JPG"
+    assert planned["b.JPG"] == f"{GUID}-edited-2020-01-02-03-04-05.JPG"
+    assert planned["c.JPG"] == f"{GUID}-edited-2020-01-02-03-04-06.JPG"
+    assert planned["d.JPG"] == f"{GUID}-edited-2020-01-02-03-04-07.JPG"
 
 
 def test_an_existing_guid_is_reused(tmp_path: Path) -> None:

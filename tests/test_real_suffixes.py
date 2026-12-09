@@ -72,5 +72,5 @@ def test_real_suffixes_normalize_and_exact_names_stay(tmp_path: Path) -> None:
     assert kept not in planned
     assert planned[original] == f"{GUID}-original.jpg"
     assert planned[numbered] == f"{GUID}-edited-2020-01-02-03-04-05.jpg"
-    assert planned[edit] == f"{GUID}-edited-2020-01-02-03-04-05-2.jpg"
+    assert planned[edit] == f"{GUID}-edited-2020-01-02-03-04-06.jpg"
     assert planned[bare] == f"{GUID}-edited-2021-06-07-08-09-10.JPEG"

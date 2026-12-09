@@ -2,6 +2,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from image_fingerprint.commands.build_guid_folder_path import BuildGuidFolderPath
 from image_fingerprint.commands.build_planned_names import BuildPlannedNames
 from image_fingerprint.commands.find_name_collision import FindNameCollision
 from image_fingerprint.commands.new_uuid4 import NewUuid4
@@ -32,7 +33,7 @@ class PlanRenames:
             members = tuple(grouped[group])
             if len(members) < 2:
                 continue
-            planned, destinations = self._plan_group(
+            planned = self._plan_group(
                 folder=folder,
                 group=group,
                 members=members,
@@ -40,11 +41,16 @@ class PlanRenames:
                 modified_time=modified_time,
                 reserved=reserved,
                 move_to=move_to,
-                destinations=destinations,
+                taken=destinations,
             )
             rows.extend(planned)
             for row in planned:
                 reserved.add(row.new_path)
+                self._remember_destination(
+                    move_to=move_to,
+                    new_path=row.new_path,
+                    destinations=destinations,
+                )
         return tuple(rows)
 
     def _plan_group(
@@ -57,8 +63,8 @@ class PlanRenames:
         modified_time: ReadModifiedTime,
         reserved: set[str],
         move_to: str | None,
-        destinations: set[str],
-    ) -> tuple[tuple[RenamePlanRow, ...], set[str]]:
+        taken: set[str],
+    ) -> tuple[RenamePlanRow, ...]:
         try:
             times = self._times(
                 folder=folder,
@@ -67,18 +73,17 @@ class PlanRenames:
             )
         except OSError:
             print(f"Skipping group {group}: missing file", file=sys.stderr)
-            return (), destinations
+            return ()
         resolver = ResolveGroupGuid()
         guid = resolver.call(members=members, new_guid=new_guid, times=times)
         namer = BuildPlannedNames()
         named = namer.call(members=members, guid=guid, times=times)
-        claimed = destinations
         if move_to is not None:
             shifter = ShiftTakenEditedNames()
-            named, claimed = shifter.call(root=move_to, named=named, taken=destinations)
+            named = shifter.call(root=move_to, named=named, taken=taken)
         if self._blocked(folder=folder, named=named, reserved=reserved):
             print(f"Skipping group {group}: name already used", file=sys.stderr)
-            return (), destinations
+            return ()
         rows = []
         for member, new_path in named:
             if new_path == member.path:
@@ -86,7 +91,21 @@ class PlanRenames:
             row = RenamePlanRow(old_path=member.path, new_path=new_path, group=group)
             rows.append(row)
         rows.sort(key=lambda row: row.old_path)
-        return tuple(rows), claimed
+        return tuple(rows)
+
+    def _remember_destination(
+        self,
+        *,
+        move_to: str | None,
+        new_path: str,
+        destinations: set[str],
+    ) -> None:
+        if move_to is None:
+            return
+        builder = BuildGuidFolderPath()
+        filename = Path(new_path).name
+        destination = builder.call(root=move_to, filename=filename)
+        destinations.add(destination)
 
     def _times(
         self,

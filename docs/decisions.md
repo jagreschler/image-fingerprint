@@ -52,7 +52,7 @@ The next step after grouping is a name for each photo, but this command only wri
 
 Photos in one group share one GUID. A GUID is any UUID written as eight, four, four, four, and twelve hex characters. It does not have to be version 4, and it does not have to be lowercase. Matching ignores case, but the plan copies the letters exactly as they appear in the filename, so an uppercase id stays uppercase.
 
-The original file is named `<guid>-original` plus its extension. An existing file whose name already ends in `-original` keeps that role. Otherwise the oldest file, by its modified time, is the original, unless that file is already an `-edited` name for this GUID. Every other unsorted file is an edit: `<guid>-edited-YYYY-MM-DD-HH-mm-SS`, using that file's modified time in local time. Two new edits saved in the same second get `-2`, then `-3`. The extension keeps the case it already has, such as `.JPG`.
+The original file is named `<guid>-original` plus its extension. An existing file whose name already ends in `-original` keeps that role. Otherwise the oldest file, by its modified time, is the original, unless that file is already an `-edited` name for this GUID. Every other unsorted file is an edit: `<guid>-edited-YYYY-MM-DD-HH-mm-SS`, using that file's modified time in local time. Two new edits saved in the same second move that timestamp forward one second, then another. The extension keeps the case it already has, such as `.JPG`.
 
 A name that already has this GUID and an `-original` or `-edited` suffix is already sorted. It keeps that name and gets no row. A bare `<guid>.ext` is not sorted yet: it becomes `-original` when it is the original, and `-edited-<timestamp>` otherwise. A new name must not match a name that is staying, a name already on disk, or another planned name.
 
@@ -86,7 +86,7 @@ A GUID is the UUID at the start of the filename. A suffix after it, such as `-or
 
 The original is the file whose suffix after that GUID is `-orig` or `-original`, in any case, even when an edit is older. A name that merely ends in `-original` and has no GUID is still treated as the original. When nothing is marked, the oldest file is the original, and an existing `-edited` name is not chosen for that role.
 
-A marked original is written as `<guid>-original` plus the extension it already has. Every other unsorted file, including `-edit-px`, `-edit-px-01`, and a bare `<guid>.ext`, is `<guid>-edited-YYYY-MM-DD-HH-mm-SS`. Two of those saved in the same second still get `-2`, then `-3`. A file that is already exactly `<guid>-original` or `<guid>-edited...` keeps that name.
+A marked original is written as `<guid>-original` plus the extension it already has. Every other unsorted file, including `-edit-px`, `-edit-px-01`, and a bare `<guid>.ext`, is `<guid>-edited-YYYY-MM-DD-HH-mm-SS`. Two of those saved in the same second move that timestamp forward one second, then another. A file that is already exactly `<guid>-original` or `<guid>-edited...` keeps that name.
 
 ## 2026-12-09 — One GUID when a group already has several
 
@@ -100,4 +100,4 @@ Jason was running `group`, then `rename-plan`, then `apply-renames`. `sort FOLDE
 
 `sort --move-to ROOT` puts each renamed file in `ROOT/<first GUID character>/`. The plan used to look for a clash only in the folder the file already lived in. A name that was free there could still be taken at the real destination, which is common when that folder is inside the folder being scanned and an earlier run already put a file there. Apply then refused the whole plan.
 
-When `--move-to` is set, the plan checks the real destination. If an edited name is already on disk there, or already used by another file in this plan, the timestamp in the name moves forward one second and is tried again until it is free. `...-edited-2026-12-02-10-55-04.jpg` becomes `...-edited-2026-12-02-10-55-05.jpg`. Only the name changes. The file's modified time stays the same. Apply still refuses a plan that would overwrite a file.
+When `--move-to` is set, the plan checks the real destination. If an edited name is already on disk there, or already used by another file in this plan, the timestamp in the name moves forward one second and is tried again until it is free. `...-edited-2026-12-02-10-55-04.jpg` becomes `...-edited-2026-12-02-10-55-05.jpg`. The same step replaces the old `-2` and `-3` suffixes for copies that share a modified time in one folder. Only the name changes. The file's modified time stays the same. Apply still refuses a plan that would overwrite a file.
