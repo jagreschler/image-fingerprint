@@ -23,3 +23,11 @@ Each merged pull request is a numbered snapshot. The version in `pyproject.toml`
 Merging into `develop` publishes that tag as a GitHub pre-release. The notes are the pull request's "What this does and why" section plus a link to the pull request, so a person can read what changed in plain English. If the tag is already there, the job stops and leaves it alone.
 
 Weekly releases happen separately. A person approves a pull request from `develop` into `main`. That merge publishes a full release for the version already in `pyproject.toml`. It does not create a pre-release. If the pre-release for that version already exists, the job marks it as the latest full release.
+
+## 2026-12-09 — phash, printed as 16 hex characters
+
+A fingerprint has to treat a resized photo as the same picture. A hash of the file bytes changes when any byte changes, so a smaller copy looks like a different photo.
+
+**phash** (perceptual hash) shrinks the image to a coarse light-and-dark pattern and stores that pattern in 64 bits. `imagehash.phash` is the function that does this, on a picture Pillow has opened. Photos that look alike differ by only a few bits. Photos that look different differ by many bits. That bit count is the Hamming distance.
+
+Those 64 bits are written as 16 lowercase hexadecimal characters, with no prefix. Hex is plain text, it is short, and the same fingerprint is always the same 16 characters. Two fingerprints can be compared as text, or by counting the bits that differ.
