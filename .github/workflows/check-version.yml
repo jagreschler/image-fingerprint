@@ -1,0 +1,25 @@
+name: Pull request version
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  version:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check pyproject version
+        env:
+          PYTHONPATH: src
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python -m image_fingerprint.commands.check_pull_request_version
