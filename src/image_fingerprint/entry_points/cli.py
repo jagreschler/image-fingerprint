@@ -13,6 +13,7 @@ from image_fingerprint.entry_points.register_subcommands import register_subcomm
 from image_fingerprint.entry_points.rename_plan_subcommand import (
     rename_plan_subcommand,
 )
+from image_fingerprint.entry_points.sort_subcommand import sort_subcommand
 from image_fingerprint.entry_points.undo_renames_subcommand import (
     undo_renames_subcommand,
 )
@@ -51,6 +52,13 @@ def main() -> None:
             plan_path=arguments.plan_csv,
             folder=arguments.folder,
             undo_path=arguments.undo,
+            move_to=arguments.move_to,
+        )
+        return
+    if arguments.command == "sort":
+        sort_subcommand(
+            folder=arguments.folder,
+            threshold=arguments.threshold,
             move_to=arguments.move_to,
         )
         return

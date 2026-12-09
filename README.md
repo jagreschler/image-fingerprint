@@ -1,6 +1,25 @@
 # image-fingerprint
 
-`image-fingerprint` builds a perceptual hash for photos, compares two photos, and groups a folder of JPEG photos into a CSV. `image-fingerprint fingerprint PATH` prints one hash. `image-fingerprint compare PATH_A PATH_B` prints how many bits differ and whether that is the same picture. `image-fingerprint group FOLDER` writes one row per photo and does not move or edit the files. `image-fingerprint rename-plan GROUPS_CSV` writes a preview of new names and does not rename anything. `image-fingerprint apply-renames PLAN_CSV` renames the files in that plan. `--move-to ROOT` also moves each renamed file into `ROOT/<first GUID character>/`, using a lowercase character. When `--output` or `--undo` is left out, the file is named `groups-`, `plan-`, or `undo-` plus the local time, and the command prints that path. A path you pass is used as given. `image-fingerprint undo-renames UNDO_CSV` reverses that rename. Each CSV remembers the photo folder, so `--folder` is optional and overrides the stored path.
+`image-fingerprint` builds a perceptual hash for photos and uses it to compare and group them.
+
+## Sort a folder
+
+Sort similar JPEGs in one step:
+
+```bash
+image-fingerprint sort FOLDER --move-to ROOT
+```
+
+That groups the folder, writes a rename plan, and renames each planned file into `ROOT/<first GUID character>/`. It writes `groups-`, `plan-`, and `undo-` CSV files named with the local time in the current directory, and prints one summary line per step. `--threshold N` sets how many differing bits still count as the same picture. The default is 8. A photo that is not in a pair stays where it is. If the plan is empty, or a destination is already taken, nothing is renamed.
+
+Or run the steps yourself:
+
+1. `image-fingerprint group FOLDER`
+2. `image-fingerprint rename-plan GROUPS_CSV`
+3. `image-fingerprint apply-renames PLAN_CSV --move-to ROOT`
+4. `image-fingerprint undo-renames UNDO_CSV`
+
+`--folder FOLDER` overrides the folder stored in a CSV. `--output` and `--undo` use a path you pass instead of the timestamped name.
 
 ## Setup
 
