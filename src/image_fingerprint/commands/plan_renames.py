@@ -4,7 +4,7 @@ from pathlib import Path
 
 from image_fingerprint.commands.build_planned_names import BuildPlannedNames
 from image_fingerprint.commands.build_rename_destination import BuildRenameDestination
-from image_fingerprint.commands.find_name_collision import FindNameCollision
+from image_fingerprint.commands.collect_group_rows import CollectGroupRows
 from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.commands.resolve_group_guid import ResolveGroupGuid
@@ -86,17 +86,14 @@ class PlanRenames:
             named=named,
             taken=taken,
         )
-        if self._blocked(folder=folder, named=named, reserved=reserved):
-            print(f"Skipping group {group}: name already used", file=sys.stderr)
-            return ()
-        rows = []
-        for member, new_path in named:
-            if new_path == member.path:
-                continue
-            row = RenamePlanRow(old_path=member.path, new_path=new_path, group=group)
-            rows.append(row)
-        rows.sort(key=lambda row: row.old_path)
-        return tuple(rows)
+        collector = CollectGroupRows()
+        return collector.call(
+            folder=folder,
+            move_to=move_to,
+            group=group,
+            named=named,
+            reserved=reserved,
+        )
 
     def _remember_destination(
         self,
@@ -126,19 +123,3 @@ class PlanRenames:
             full_path = str(Path(folder) / member.path)
             times[member.path] = modified_time.call(path=full_path)
         return times
-
-    def _blocked(
-        self,
-        *,
-        folder: str,
-        named: tuple[tuple[GroupedFile, str], ...],
-        reserved: set[str],
-    ) -> bool:
-        staying = {member.path for member, new_path in named if new_path == member.path}
-        occupied = set(reserved)
-        occupied.update(staying)
-        new_paths = tuple(
-            new_path for member, new_path in named if new_path != member.path
-        )
-        collision = FindNameCollision()
-        return collision.call(folder=folder, new_paths=new_paths, reserved=occupied)

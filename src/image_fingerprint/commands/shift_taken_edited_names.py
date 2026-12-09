@@ -18,36 +18,72 @@ class ShiftTakenEditedNames:
         advancer = AdvanceEditedStamp()
         claimed = set(taken)
         shifted: list[tuple[GroupedFile, str]] = []
-        for member, relative_path in named:
-            if relative_path == member.path:
-                shifted.append((member, relative_path))
-                continue
-            filename = Path(relative_path).name
-            if advancer.call(filename=filename) is None:
-                destination = locator.call(
-                    folder=folder,
-                    move_to=move_to,
-                    relative_path=relative_path,
-                )
-                claimed.add(destination)
-                shifted.append((member, relative_path))
-                continue
-            free_path = self._free_path(
+        keepers = [
+            (member, relative_path)
+            for member, relative_path in named
+            if relative_path == member.path
+        ]
+        changers = [
+            (member, relative_path)
+            for member, relative_path in named
+            if relative_path != member.path
+        ]
+        for member, relative_path in keepers:
+            self._claim(
                 folder=folder,
                 move_to=move_to,
                 relative_path=relative_path,
                 claimed=claimed,
                 locator=locator,
+            )
+            shifted.append((member, relative_path))
+        for member, relative_path in changers:
+            filename = Path(relative_path).name
+            if advancer.call(filename=filename) is None:
+                self._claim(
+                    folder=folder,
+                    move_to=move_to,
+                    relative_path=relative_path,
+                    claimed=claimed,
+                    locator=locator,
+                )
+                shifted.append((member, relative_path))
+                continue
+            current = str((Path(folder) / member.path).resolve())
+            free_path = self._free_path(
+                folder=folder,
+                move_to=move_to,
+                relative_path=relative_path,
+                claimed=claimed,
+                current=current,
+                locator=locator,
                 advancer=advancer,
             )
-            destination = locator.call(
+            self._claim(
                 folder=folder,
                 move_to=move_to,
                 relative_path=free_path,
+                claimed=claimed,
+                locator=locator,
             )
-            claimed.add(destination)
             shifted.append((member, free_path))
         return tuple(shifted)
+
+    def _claim(
+        self,
+        *,
+        folder: str,
+        move_to: str | None,
+        relative_path: str,
+        claimed: set[str],
+        locator: BuildRenameDestination,
+    ) -> None:
+        destination = locator.call(
+            folder=folder,
+            move_to=move_to,
+            relative_path=relative_path,
+        )
+        claimed.add(destination)
 
     def _free_path(
         self,
@@ -56,6 +92,7 @@ class ShiftTakenEditedNames:
         move_to: str | None,
         relative_path: str,
         claimed: set[str],
+        current: str,
         locator: BuildRenameDestination,
         advancer: AdvanceEditedStamp,
     ) -> str:
@@ -65,7 +102,7 @@ class ShiftTakenEditedNames:
             move_to=move_to,
             relative_path=candidate,
         )
-        while destination in claimed or Path(destination).exists():
+        while destination in claimed or self._blocks(destination, current):
             advanced = advancer.call(filename=Path(candidate).name)
             if advanced is None:
                 return candidate
@@ -76,6 +113,12 @@ class ShiftTakenEditedNames:
                 relative_path=candidate,
             )
         return candidate
+
+    def _blocks(self, destination: str, current: str) -> bool:
+        path = Path(destination)
+        if not path.exists():
+            return False
+        return path.resolve() != Path(current)
 
     def _replace_name(self, relative_path: str, filename: str) -> str:
         parent = Path(relative_path).parent.as_posix()
