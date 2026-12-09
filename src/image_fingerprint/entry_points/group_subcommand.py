@@ -1,5 +1,7 @@
 import sys
+from datetime import datetime
 
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
@@ -8,7 +10,16 @@ from image_fingerprint.commands.list_jpeg_files import ListJpegFiles
 from image_fingerprint.commands.write_groups_csv import WriteGroupsCsv
 
 
-def group_subcommand(*, folder: str, output: str, threshold: int) -> None:
+def group_subcommand(
+    *,
+    folder: str,
+    threshold: int,
+    output: str | None = None,
+    now: datetime | None = None,
+) -> None:
+    when = now or datetime.now()
+    namer = BuildTimestampedPath()
+    output = namer.call(kind="groups", now=when, given=output)
     lister = ListJpegFiles()
     try:
         paths = lister.call(folder=folder)

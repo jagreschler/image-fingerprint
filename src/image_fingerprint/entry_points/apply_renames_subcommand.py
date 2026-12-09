@@ -1,7 +1,9 @@
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
@@ -10,9 +12,13 @@ from image_fingerprint.errors.rename_failed import RenameFailed
 def apply_renames_subcommand(
     *,
     plan_path: str,
-    undo_path: str,
+    undo_path: str | None = None,
     folder: str | None = None,
+    now: datetime | None = None,
 ) -> None:
+    when = now or datetime.now()
+    namer = BuildTimestampedPath()
+    undo_path = namer.call(kind="undo", now=when, given=undo_path)
     renames = _read_plan(plan_path)
     folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():

@@ -1,6 +1,8 @@
 import sys
+from datetime import datetime
 from pathlib import Path
 
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.plan_renames import PlanRenames
 from image_fingerprint.commands.read_groups_csv import ReadGroupsCsv
@@ -12,9 +14,13 @@ from image_fingerprint.entry_points.chosen_folder import chosen_folder
 def rename_plan_subcommand(
     *,
     groups_csv: str,
-    output: str,
+    output: str | None = None,
     folder: str | None = None,
+    now: datetime | None = None,
 ) -> None:
+    when = now or datetime.now()
+    namer = BuildTimestampedPath()
+    output = namer.call(kind="plan", now=when, given=output)
     reader = ReadGroupsCsv()
     try:
         files = reader.call(path=groups_csv)
