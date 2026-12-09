@@ -22,8 +22,7 @@ def test_fingerprint_is_16_lowercase_hex_characters(tmp_path: Path) -> None:
     command = FingerprintImage()
     fingerprint = command.call(path=str(image_path))
     assert len(fingerprint) == 16
-    assert fingerprint == fingerprint.lower()
-    int(fingerprint, 16)
+    assert set(fingerprint) <= set("0123456789abcdef")
 
 
 def test_same_image_always_has_the_same_fingerprint(tmp_path: Path) -> None:
