@@ -55,9 +55,12 @@ class CollectGroupRows:
         leaving: tuple[tuple[GroupedFile, str], ...],
         reserved: set[str],
     ) -> bool:
-        staying = {member.path for member, _new_path in named}
         moving_away = {member.path for member, _new_path in leaving}
-        staying.difference_update(moving_away)
+        staying = {
+            member.path
+            for member, _new_path in named
+            if member.path not in moving_away
+        }
         occupied = set(reserved)
         occupied.update(staying)
         new_paths = tuple(new_path for _member, new_path in leaving)
