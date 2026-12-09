@@ -45,6 +45,7 @@ def main() -> None:
             groups_csv=arguments.groups_csv,
             folder=arguments.folder,
             output=arguments.output,
+            move_to=arguments.move_to,
         )
         return
     if arguments.command == "apply-renames":

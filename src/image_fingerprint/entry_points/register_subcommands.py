@@ -61,6 +61,10 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         "--output",
         help="CSV file to write. Defaults to plan-<timestamp>.csv.",
     )
+    rename_plan_parser.add_argument(
+        "--move-to",
+        help="Check names in ROOT/<first GUID character>/ and move a taken edited time forward.",
+    )
     apply_parser = subcommands.add_parser(
         "apply-renames",
         help="Rename files from a plan CSV and write an undo CSV.",

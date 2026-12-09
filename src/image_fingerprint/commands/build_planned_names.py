@@ -1,6 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
+from image_fingerprint.commands.advance_edited_stamp import AdvanceEditedStamp
 from image_fingerprint.commands.read_filename_guid import ReadFilenameGuid
 from image_fingerprint.value_objects.grouped_file import GroupedFile
 
@@ -34,16 +35,16 @@ class BuildPlannedNames:
             extension = Path(member.path).suffix
             key = (parent, stamp, extension)
             buckets.setdefault(key, []).append(member)
+        advancer = AdvanceEditedStamp()
         for key, bucket in buckets.items():
             _parent, stamp, extension = key
             ordered = sorted(bucket, key=lambda member: member.path)
-            for index, member in enumerate(ordered):
-                number = index + 1
-                if number == 1:
-                    filename = f"{guid}-edited-{stamp}{extension}"
-                else:
-                    filename = f"{guid}-edited-{stamp}-{number}{extension}"
-                named.append((member, self._with_name(member.path, filename)))
+            current = f"{guid}-edited-{stamp}{extension}"
+            for member in ordered:
+                named.append((member, self._with_name(member.path, current)))
+                advanced = advancer.call(filename=current)
+                if advanced is not None:
+                    current = advanced
         return tuple(named)
 
     def _original(
