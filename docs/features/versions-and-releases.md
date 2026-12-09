@@ -13,10 +13,10 @@ The workflows create tags and releases. They do not push commits to `develop` or
 ## Main files
 
 - `pyproject.toml`
-- `src/image_fingerprint/commands/check_pull_request_version.py`
-- `src/image_fingerprint/commands/read_project_version.py`
-- `src/image_fingerprint/commands/read_merge_pull_request.py`
-- `src/image_fingerprint/commands/build_prerelease_notes.py`
+- `scripts/commands/check_pull_request_version.py`
+- `scripts/commands/read_project_version.py`
+- `scripts/commands/read_merge_pull_request.py`
+- `scripts/commands/build_prerelease_notes.py`
 - `.github/workflows/check-version.yml`
 - `.github/workflows/tag-version.yml`
 - `.github/workflows/release-on-tag.yml`

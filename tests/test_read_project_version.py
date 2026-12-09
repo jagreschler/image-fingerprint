@@ -1,6 +1,6 @@
 import pytest
 
-from image_fingerprint.commands.read_project_version import ReadProjectVersion
+from scripts.commands.read_project_version import ReadProjectVersion
 
 
 def test_reads_the_project_version() -> None:

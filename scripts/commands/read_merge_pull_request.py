@@ -25,7 +25,6 @@ def main(argv: list[str]) -> int:
     if number is None:
         return 0
     print(f"NUMBER={number}")
-    print(f"TAG=v0.{number}.0")
     return 0
 
 

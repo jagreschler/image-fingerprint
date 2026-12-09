@@ -1,7 +1,7 @@
 import pytest
 
-from image_fingerprint.commands.check_pull_request_version import CheckPullRequestVersion
-from image_fingerprint.commands.check_pull_request_version import main
+from scripts.commands.check_pull_request_version import CheckPullRequestVersion
+from scripts.commands.check_pull_request_version import main
 
 
 def test_matching_version_is_accepted() -> None:

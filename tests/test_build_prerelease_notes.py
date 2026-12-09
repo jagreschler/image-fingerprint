@@ -1,4 +1,4 @@
-from image_fingerprint.commands.build_prerelease_notes import BuildPrereleaseNotes
+from scripts.commands.build_prerelease_notes import BuildPrereleaseNotes
 
 
 def _notes(*, body: str, title: str) -> str:

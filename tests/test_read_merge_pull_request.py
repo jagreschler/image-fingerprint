@@ -1,5 +1,5 @@
-from image_fingerprint.commands.read_merge_pull_request import ReadMergePullRequest
-from image_fingerprint.commands.read_merge_pull_request import main
+from scripts.commands.read_merge_pull_request import ReadMergePullRequest
+from scripts.commands.read_merge_pull_request import main
 
 
 def test_merge_subject_yields_the_pull_request_number() -> None:
@@ -21,14 +21,12 @@ def test_other_subjects_are_not_merged_pull_requests() -> None:
         assert number is None
 
 
-def test_main_prints_the_number_and_tag(capsys) -> None:
+def test_main_prints_the_pull_request_number(capsys) -> None:
     subject = "Merge pull request #3 from owner/branch"
     exit_code = main(["--subject", subject])
     captured = capsys.readouterr()
-    lines = captured.out.splitlines()
     assert exit_code == 0
-    assert "NUMBER=3" in lines
-    assert "TAG=v0.3.0" in lines
+    assert captured.out == "NUMBER=3\n"
 
 
 def test_main_prints_nothing_for_an_ordinary_commit(capsys) -> None:

@@ -2,7 +2,7 @@ import os
 import sys
 from pathlib import Path
 
-from image_fingerprint.commands.read_project_version import ReadProjectVersion
+from scripts.commands.read_project_version import ReadProjectVersion
 
 
 class CheckPullRequestVersion:

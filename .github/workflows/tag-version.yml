@@ -25,11 +25,11 @@ jobs:
       - name: Tag the merge and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: src
+          PYTHONPATH: .
         run: |
           set -euo pipefail
           subject="$(git log -1 --pretty=%s)"
-          python -m image_fingerprint.commands.read_merge_pull_request --subject "$subject" > merge.env
+          python -m scripts.commands.read_merge_pull_request --subject "$subject" > merge.env
           if [ ! -s merge.env ]; then
             echo "This commit is not a merged pull request"
             exit 0
@@ -37,12 +37,7 @@ jobs:
           set -a
           . ./merge.env
           set +a
-          author="$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json author --jq .author.login)"
-          if [ "$author" = "dependabot[bot]" ]; then
-            echo "Dependabot pull requests ship in the next human version"
-            exit 0
-          fi
-          version="$(python -m image_fingerprint.commands.read_project_version)"
+          version="$(python -m scripts.commands.read_project_version)"
           tag="v${version}"
           release_exists=0
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -73,7 +68,7 @@ jobs:
             exit 0
           fi
           gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body > pull-request.json
-          python -m image_fingerprint.commands.build_prerelease_notes \
+          python -m scripts.commands.build_prerelease_notes \
             --pull-request pull-request.json \
             --number "$NUMBER" \
             > notes.md

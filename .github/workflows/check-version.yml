@@ -7,7 +7,6 @@ on:
 
 jobs:
   version:
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -20,6 +19,6 @@ jobs:
 
       - name: Check pyproject version
         env:
-          PYTHONPATH: src
+          PYTHONPATH: .
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python -m image_fingerprint.commands.check_pull_request_version
+        run: python -m scripts.commands.check_pull_request_version
