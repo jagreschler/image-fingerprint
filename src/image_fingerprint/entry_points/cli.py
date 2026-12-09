@@ -51,6 +51,7 @@ def main() -> None:
             plan_path=arguments.plan_csv,
             folder=arguments.folder,
             undo_path=arguments.undo,
+            move_to=arguments.move_to,
         )
         return
     if arguments.command == "undo-renames":

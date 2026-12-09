@@ -74,6 +74,12 @@ A chain, where A moves to B and B moves to C, is renamed from the free end, so e
 
 `group --output`, `rename-plan --output`, and `apply-renames --undo` used to be required, and the usual names were `groups.csv`, `plan.csv`, and `undo.csv`. Running the command again wrote over the previous file, including an undo file that was the only record of a rename. Those three options are now optional. When one is left out, the command writes `<kind>-YYYY-MM-DD-HH-mm-SS.csv` in the current directory, using the local time, and prints that path. `kind` is `groups`, `plan`, or `undo`. A path that is passed in is used exactly as given.
 
+## 2026-12-09 — Move renamed photos into GUID folders
+
+Jason keeps photos in sixteen folders named `0` through `9` and `a` through `f`, one for the first character of the GUID. `apply-renames --move-to ROOT` renames each planned file and moves it to `ROOT/<that letter>/<new name>`. The letter is written in lowercase, and the folder is created when it is missing. A file that already sits in that folder is only renamed. Photos that are not in the plan stay where they are. Without `--move-to`, files are still renamed inside the folder they are in.
+
+Every destination is checked before the first rename. If a destination file is already there, or two files would land on the same path, nothing changes. The undo file records where each file went and the original path it came from, so `undo-renames` can put it back in the original folder with its original name. An undo file from a rename that did not move still uses paths relative to one folder.
+
 ## 2026-12-09 — Real suffixes still carry the GUID
 
 A GUID is the UUID at the start of the filename. A suffix after it, such as `-orig` or `-edit-px`, does not hide the id. The letters are copied as written. A new id is generated only when no file in the group has one.
