@@ -65,3 +65,11 @@ A group of one photo is left out of the plan. If a group already contains one GU
 The whole plan is checked before the first rename. If a source file is missing, a destination already exists and is not itself moving in this plan, or the destination's folder does not exist, nothing is renamed and the undo file is not created. A row whose two paths are the same is skipped. An undo file that is already there is left untouched, and nothing is renamed.
 
 A chain, where A moves to B and B moves to C, is renamed from the free end, so each step lands on a name that is already clear. A swap, where two files trade names, parks one file under a temporary name in the same folder, then finishes both moves. That temporary name is not a row in the undo file. The undo file is created and flushed before the first rename. Each finished planned rename is appended as the reverse pair and flushed, so a crash leaves an undo file for the renames that reached their final names. A rename that fails after that says which move failed and points at the undo file. Failing to create the undo file is a different error, and it names that file. `undo-renames` reads that file and uses the same checks.
+
+## 2026-12-09 — Real suffixes still carry the GUID
+
+A GUID is the UUID at the start of the filename. A suffix after it, such as `-orig` or `-edit-px`, does not hide the id. The letters are copied as written. A new id is generated only when no file in the group has one.
+
+The original is the file whose suffix after that GUID is `-orig` or `-original`, in any case, even when an edit is older. A name that merely ends in `-original` and has no GUID is still treated as the original. When nothing is marked, the oldest file is the original, and an existing `-edited` name is not chosen for that role.
+
+A marked original is written as `<guid>-original` plus the extension it already has. Every other unsorted file, including `-edit-px`, `-edit-px-01`, and a bare `<guid>.ext`, is `<guid>-edited-YYYY-MM-DD-HH-mm-SS`. Two of those saved in the same second still get `-2`, then `-3`. A file that is already exactly `<guid>-original` or `<guid>-edited...` keeps that name.
