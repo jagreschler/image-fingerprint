@@ -1,6 +1,6 @@
 # Command line
 
-The `image-fingerprint` command is the way to run this package from the terminal. `--version` prints the version that was installed. `--help` prints a short description of the command and the options it accepts. Hashing photos and writing a CSV are not part of this command yet.
+The `image-fingerprint` command is the way to run this package from the terminal. `--version` prints the version that was installed. `--help` prints a short description of the command and the options it accepts. `fingerprint PATH` prints the perceptual hash of one image. The files for that feature are listed in `docs/features.md`. Writing a CSV is not part of this command yet.
 
 ## Main files
 

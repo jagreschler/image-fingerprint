@@ -1,0 +1,43 @@
+from pathlib import Path
+
+from PIL import Image
+
+
+def save_checkerboard(path: Path, *, size: int = 64, block: int = 8) -> Path:
+    image = Image.new("L", (size, size))
+    pixels = image.load()
+    for x_index in range(size):
+        for y_index in range(size):
+            column = x_index // block
+            row = y_index // block
+            if (column + row) % 2 == 0:
+                shade = 255
+            else:
+                shade = 0
+            pixels[x_index, y_index] = shade
+    image.save(path)
+    return path
+
+
+def save_flat_with_stripe(path: Path, *, size: int = 64) -> Path:
+    image = Image.new("L", (size, size))
+    pixels = image.load()
+    stripe_start = size // 3
+    stripe_width = max(size // 10, 1)
+    stripe_end = stripe_start + stripe_width
+    for x_index in range(size):
+        if stripe_start <= x_index < stripe_end:
+            shade = 255
+        else:
+            shade = 30
+        for y_index in range(size):
+            pixels[x_index, y_index] = shade
+    image.save(path)
+    return path
+
+
+def save_resized_copy(source: Path, destination: Path, *, size: int) -> Path:
+    with Image.open(source) as image:
+        resized = image.resize((size, size))
+        resized.save(destination)
+    return destination

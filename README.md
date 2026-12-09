@@ -1,6 +1,6 @@
 # image-fingerprint
 
-`image-fingerprint` is a small Python library that will build a perceptual hash for a photo, plus a command that groups similar photos into a CSV. This first setup only installs the package, the `image-fingerprint` command, and the test runner. Hashing and grouping come in later changes.
+`image-fingerprint` builds a perceptual hash for one photo. `image-fingerprint fingerprint PATH` prints that hash. Grouping similar photos into a CSV comes in a later change.
 
 ## Setup
 
@@ -11,7 +11,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-`pip install -e ".[dev]"` installs this project in place, so edits show up without reinstalling, and it also installs pytest. After that, `image-fingerprint --version` prints the installed package version and `image-fingerprint --help` shows the command options.
+`pip install -e ".[dev]"` installs this project in place, so edits show up without reinstalling, and it also installs pytest. After that, `image-fingerprint --version` prints the installed package version, `image-fingerprint --help` shows the command options, and `image-fingerprint fingerprint PATH` prints one image's hash.
 
 ## Glossary
 
