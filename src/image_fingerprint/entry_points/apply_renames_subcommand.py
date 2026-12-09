@@ -1,7 +1,9 @@
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
@@ -10,9 +12,12 @@ from image_fingerprint.errors.rename_failed import RenameFailed
 def apply_renames_subcommand(
     *,
     plan_path: str,
-    undo_path: str,
+    undo_path: str | None = None,
     folder: str | None = None,
+    now: datetime | None = None,
 ) -> None:
+    namer = BuildTimestampedPath()
+    undo_file = namer.call(kind="undo", given=undo_path, now=now)
     renames = _read_plan(plan_path)
     folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():
@@ -20,23 +25,23 @@ def apply_renames_subcommand(
         raise SystemExit(1) from None
     command = ApplyRenames()
     try:
-        result = command.call(folder=folder, renames=renames, undo_path=undo_path)
+        result = command.call(folder=folder, renames=renames, undo_path=undo_file)
     except RenameFailed as error:
         print(
             f"Rename failed: {error.old_path} -> {error.new_path} ({error.reason}). "
-            f"Undo file lists what was done: {undo_path}",
+            f"Undo file lists what was done: {undo_file}",
             file=sys.stderr,
         )
         raise SystemExit(1) from None
     except OSError:
-        print(f"Can't write: {undo_path}", file=sys.stderr)
+        print(f"Can't write: {undo_file}", file=sys.stderr)
         raise SystemExit(1) from None
     if result.problems:
         for line in result.problems:
             print(line, file=sys.stderr)
         raise SystemExit(1) from None
     word = "file" if result.renamed == 1 else "files"
-    print(f"Renamed {result.renamed} {word} -> undo: {undo_path}")
+    print(f"Renamed {result.renamed} {word} -> undo: {undo_file}")
 
 
 def _read_plan(plan_path: str):

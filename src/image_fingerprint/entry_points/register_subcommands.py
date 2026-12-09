@@ -36,8 +36,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     group_parser.add_argument("folder", help="Folder of photos to group.")
     group_parser.add_argument(
         "--output",
-        required=True,
-        help="CSV file to write.",
+        help="CSV file to write. Defaults to groups-<timestamp>.csv.",
     )
     group_parser.add_argument(
         "--threshold",
@@ -60,8 +59,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     rename_plan_parser.add_argument(
         "--output",
-        required=True,
-        help="CSV file to write.",
+        help="CSV file to write. Defaults to plan-<timestamp>.csv.",
     )
     apply_parser = subcommands.add_parser(
         "apply-renames",
@@ -78,8 +76,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     apply_parser.add_argument(
         "--undo",
-        required=True,
-        help="CSV file to write so the renames can be undone.",
+        help="Undo CSV to write. Defaults to undo-<timestamp>.csv.",
     )
     undo_parser = subcommands.add_parser(
         "undo-renames",

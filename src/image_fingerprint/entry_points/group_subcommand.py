@@ -1,5 +1,7 @@
 import sys
+from datetime import datetime
 
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
@@ -8,7 +10,15 @@ from image_fingerprint.commands.list_jpeg_files import ListJpegFiles
 from image_fingerprint.commands.write_groups_csv import WriteGroupsCsv
 
 
-def group_subcommand(*, folder: str, output: str, threshold: int) -> None:
+def group_subcommand(
+    *,
+    folder: str,
+    threshold: int,
+    output: str | None = None,
+    now: datetime | None = None,
+) -> None:
+    namer = BuildTimestampedPath()
+    output_path = namer.call(kind="groups", given=output, now=now)
     lister = ListJpegFiles()
     try:
         paths = lister.call(folder=folder)
@@ -21,11 +31,11 @@ def group_subcommand(*, folder: str, output: str, threshold: int) -> None:
     rows = grouper.call(photos=photos, threshold=threshold)
     writer = WriteGroupsCsv()
     try:
-        writer.call(rows=rows, output=output, folder=folder)
+        writer.call(rows=rows, output=output_path, folder=folder)
     except OSError:
-        print(f"Can't write: {output}", file=sys.stderr)
+        print(f"Can't write: {output_path}", file=sys.stderr)
         raise SystemExit(1) from None
     group_count = len({row.group for row in rows})
     photo_word = "photo" if len(rows) == 1 else "photos"
     group_word = "group" if group_count == 1 else "groups"
-    print(f"{len(rows)} {photo_word} in {group_count} {group_word} -> {output}")
+    print(f"{len(rows)} {photo_word} in {group_count} {group_word} -> {output_path}")

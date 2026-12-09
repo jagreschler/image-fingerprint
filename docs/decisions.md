@@ -70,6 +70,10 @@ A chain, where A moves to B and B moves to C, is renamed from the free end, so e
 
 `group` scans a folder, then `rename-plan`, `apply-renames`, and `undo-renames` each asked for that folder again. The groups CSV now has a `folder` column, the absolute path that was scanned, on every row. `rename-plan` copies it into the plan CSV, and `apply-renames` copies it into the undo CSV. Each later command reads the column back, so `--folder` is optional. Passing `--folder` overrides the stored path. An older CSV that has no `folder` column still works when `--folder` is passed. If the column is missing and `--folder` is not, the command stops and names the CSV. Nothing is renamed in that case.
 
+## 2026-12-09 — Output names include the time
+
+`group --output`, `rename-plan --output`, and `apply-renames --undo` used to be required, and the usual names were `groups.csv`, `plan.csv`, and `undo.csv`. Running the command again wrote over the previous file, including an undo file that was the only record of a rename. Those three options are now optional. When one is left out, the command writes `<kind>-YYYY-MM-DD-HH-mm-SS.csv` in the current directory, using the local time, and prints that path. `kind` is `groups`, `plan`, or `undo`. A path that is passed in is used exactly as given.
+
 ## 2026-12-09 — Real suffixes still carry the GUID
 
 A GUID is the UUID at the start of the filename. A suffix after it, such as `-orig` or `-edit-px`, does not hide the id. The letters are copied as written. A new id is generated only when no file in the group has one.
