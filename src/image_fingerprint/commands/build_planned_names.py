@@ -56,7 +56,7 @@ class BuildPlannedNames:
         marked = [
             member
             for member in members
-            if Path(member.path).stem.endswith("-original")
+            if self._marked_original(member.path)
         ]
         if marked:
             pool = marked
@@ -68,6 +68,16 @@ class BuildPlannedNames:
             ] or list(members)
         ordered = sorted(pool, key=lambda member: (times[member.path], member.path))
         return ordered[0]
+
+    def _marked_original(self, relative: str) -> bool:
+        stem = Path(relative).stem
+        reader = ReadFilenameGuid()
+        found = reader.call(filename=relative)
+        if found is not None:
+            tail = stem[len(found):]
+            if tail.lower() in {"-orig", "-original"}:
+                return True
+        return stem.endswith("-original")
 
     def _sorted_role(self, relative: str, guid: str) -> str | None:
         reader = ReadFilenameGuid()
