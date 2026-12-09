@@ -15,3 +15,11 @@ Code folders are named for the design pattern the code implements, not for a pro
 Each feature gets its own note in `docs/features/`. The note says what the feature does in plain English and lists the source and test files that belong to it. `docs/features.md` stays a short index: one line per feature, linking to that note.
 
 Folders show the role of each piece of code. The feature notes show which files belong together when one feature uses more than one role.
+
+## 2026-12-08 — Per-PR versions and pre-releases
+
+Each merged pull request is a numbered snapshot. The version in `pyproject.toml` is `0.<pull request number>.0`, and the tag on that merge is the same number with a `v` in front. The version file and the tag always name the same snapshot. Pull request 3 is `0.3.0` and `v0.3.0`.
+
+Merging into `develop` publishes that tag as a GitHub pre-release. The notes are the pull request's "What this does and why" section plus a link to the pull request, so a person can read what changed in plain English. If the tag is already there, the job stops and leaves it alone.
+
+Weekly releases happen separately. A person approves a pull request from `develop` into `main`. That merge publishes a full release for the version already in `pyproject.toml`. It does not create a pre-release. If the pre-release for that version already exists, the job marks it as the latest full release.
