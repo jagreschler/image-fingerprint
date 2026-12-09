@@ -15,7 +15,6 @@ class ResolveGroupGuid:
         times: dict[str, datetime],
     ) -> str:
         reader = ReadFilenameGuid()
-        found: list[str] = []
         carried: list[tuple[GroupedFile, str]] = []
         ordered = sorted(members, key=lambda member: member.path)
         for member in ordered:
@@ -23,14 +22,11 @@ class ResolveGroupGuid:
             if guid is None:
                 continue
             carried.append((member, guid))
-            seen = guid.lower() in {earlier.lower() for earlier in found}
-            if seen:
-                continue
-            found.append(guid)
-        if len(found) > 1:
+        distinct = {guid.lower() for _, guid in carried}
+        if len(distinct) > 1:
             return self._picked(carried=tuple(carried), times=times)
-        if len(found) == 1:
-            return found[0]
+        if len(distinct) == 1:
+            return carried[0][1]
         return new_guid.call()
 
     def _picked(
