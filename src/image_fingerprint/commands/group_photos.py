@@ -17,8 +17,7 @@ class GroupPhotos:
         parent = list(range(len(ordered)))
         compare = CompareFingerprints()
         for left_index, left in enumerate(ordered):
-            right_index = left_index + 1
-            while right_index < len(ordered):
+            for right_index in range(left_index + 1, len(ordered)):
                 right = ordered[right_index]
                 comparison = compare.call(
                     first=left.fingerprint,
@@ -27,7 +26,6 @@ class GroupPhotos:
                 )
                 if comparison.is_match:
                     self._join(parent, left_index, right_index)
-                right_index += 1
         return self._rows(ordered, parent)
 
     def _join(self, parent: list[int], left: int, right: int) -> None:
