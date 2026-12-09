@@ -52,11 +52,6 @@ class PlanRenames:
         modified_time: ReadModifiedTime,
         reserved: set[str],
     ) -> tuple[RenamePlanRow, ...]:
-        resolver = ResolveGroupGuid()
-        guid = resolver.call(members=members, new_guid=new_guid)
-        if guid is None:
-            print(f"Skipping group {group}: conflicting GUIDs", file=sys.stderr)
-            return ()
         try:
             times = self._times(
                 folder=folder,
@@ -66,6 +61,8 @@ class PlanRenames:
         except OSError:
             print(f"Skipping group {group}: missing file", file=sys.stderr)
             return ()
+        resolver = ResolveGroupGuid()
+        guid = resolver.call(members=members, new_guid=new_guid, times=times)
         namer = BuildPlannedNames()
         named = namer.call(members=members, guid=guid, times=times)
         if self._blocked(folder=folder, named=named, reserved=reserved):

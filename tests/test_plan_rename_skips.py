@@ -8,7 +8,7 @@ from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.read_filename_guid import ReadFilenameGuid
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.value_objects.grouped_file import GroupedFile
-from tests.plan_rename_helpers import GUID, NEWER, OLDER, OTHER, place, plan
+from tests.plan_rename_helpers import GUID, NEWER, OLDER, place, plan
 
 
 def test_a_single_photo_is_not_planned(tmp_path: Path) -> None:
@@ -17,34 +17,6 @@ def test_a_single_photo_is_not_planned(tmp_path: Path) -> None:
     rows, guids = plan(tmp_path, files, guids=(GUID,), times={"only.JPG": OLDER})
     assert rows == ()
     assert guids.calls == 0
-
-
-def test_two_guids_skip_that_group_and_keep_the_other(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    place(tmp_path, f"{GUID}-original.jpg", f"{OTHER}.jpg", "a.jpg", "b.jpg")
-    files = (
-        GroupedFile(group=4, path=f"{GUID}-original.jpg"),
-        GroupedFile(group=4, path=f"{OTHER}.jpg"),
-        GroupedFile(group=1, path="a.jpg"),
-        GroupedFile(group=1, path="b.jpg"),
-    )
-    rows, _guids = plan(
-        tmp_path,
-        files,
-        guids=(OTHER,),
-        times={
-            f"{GUID}-original.jpg": OLDER,
-            f"{OTHER}.jpg": NEWER,
-            "a.jpg": OLDER,
-            "b.jpg": NEWER,
-        },
-    )
-    warning = capsys.readouterr().err.strip()
-    assert [row.group for row in rows] == [1, 1]
-    assert "\n" not in warning
-    assert "4" in warning
 
 
 def test_a_name_already_on_disk_skips_the_group(
