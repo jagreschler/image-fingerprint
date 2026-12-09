@@ -56,7 +56,7 @@ The original file is named `<guid>-original` plus its extension. An existing fil
 
 A name that already has this GUID and an `-original` or `-edited` suffix is already sorted. It keeps that name and gets no row. A bare `<guid>.ext` is not sorted yet: it becomes `-original` when it is the original, and `-edited-<timestamp>` otherwise. A new name must not match a name that is staying, a name already on disk, or another planned name.
 
-A group of one photo is left out of the plan. If a group already contains one GUID, that GUID is reused. Two different GUIDs in one group, or a new name that is already taken, skips that group with a warning instead of inventing a second name.
+A group of one photo is left out of the plan. If a group already contains one GUID, that GUID is reused. A new name that is already taken skips that group with a warning instead of inventing a second name.
 
 ## 2026-12-09 — Apply the plan, and keep an undo
 
@@ -87,6 +87,10 @@ A GUID is the UUID at the start of the filename. A suffix after it, such as `-or
 The original is the file whose suffix after that GUID is `-orig` or `-original`, in any case, even when an edit is older. A name that merely ends in `-original` and has no GUID is still treated as the original. When nothing is marked, the oldest file is the original, and an existing `-edited` name is not chosen for that role.
 
 A marked original is written as `<guid>-original` plus the extension it already has. Every other unsorted file, including `-edit-px`, `-edit-px-01`, and a bare `<guid>.ext`, is `<guid>-edited-YYYY-MM-DD-HH-mm-SS`. Two of those saved in the same second still get `-2`, then `-3`. A file that is already exactly `<guid>-original` or `<guid>-edited...` keeps that name.
+
+## 2026-12-09 — One GUID when a group already has several
+
+The same picture is sometimes saved under more than one GUID. `rename-plan` used to skip that group. It now picks one GUID and renames the rest to it. A file already named `<guid>-original` supplies the GUID, so files that are already sorted keep their names. If several files are `-original` under different GUIDs, the oldest of those wins. Otherwise the GUID is the one on the oldest file, the same oldest used to choose the original. Other files follow the usual original and edited names, and a file that is already named correctly is left out of the plan.
 
 ## 2026-12-09 — One command sorts a folder
 
