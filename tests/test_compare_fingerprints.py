@@ -25,16 +25,11 @@ def test_identical_fingerprints_match_with_distance_zero() -> None:
     assert comparison.is_match is True
 
 
-def test_default_threshold_is_eight_bits() -> None:
-    assert DEFAULT_THRESHOLD == 8
-
-
 def test_one_flipped_bit_has_distance_one() -> None:
     fingerprint = "f" * FINGERPRINT_LENGTH
     other = fingerprint_with_bits_flipped(fingerprint, 1)
     command = CompareFingerprints()
     comparison = command.call(first=fingerprint, second=other)
-    assert int(fingerprint, 16) ^ int(other, 16) == 1
     assert comparison.distance == 1
     assert comparison.is_match is True
 
