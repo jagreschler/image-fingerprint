@@ -4,9 +4,11 @@ from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
 from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
+from image_fingerprint.commands.plan_guid_moves import PlanGuidMoves
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
+from image_fingerprint.value_objects.file_rename import FileRename
 
 
 def apply_renames_subcommand(
@@ -14,6 +16,7 @@ def apply_renames_subcommand(
     plan_path: str,
     undo_path: str | None = None,
     folder: str | None = None,
+    move_to: str | None = None,
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
@@ -23,9 +26,10 @@ def apply_renames_subcommand(
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
+    planned = _moves(folder=folder, root=move_to, renames=renames)
     command = ApplyRenames()
     try:
-        result = command.call(folder=folder, renames=renames, undo_path=undo_file)
+        result = command.call(folder=folder, renames=planned, undo_path=undo_file)
     except RenameFailed as error:
         print(
             f"Rename failed: {error.old_path} -> {error.new_path} ({error.reason}). "
@@ -44,7 +48,23 @@ def apply_renames_subcommand(
     print(f"Renamed {result.renamed} {word} -> undo: {undo_file}")
 
 
-def _read_plan(plan_path: str):
+def _moves(
+    *,
+    folder: str,
+    root: str | None,
+    renames: tuple[FileRename, ...],
+) -> tuple[FileRename, ...]:
+    if root is None:
+        return renames
+    planner = PlanGuidMoves()
+    try:
+        return planner.call(folder=folder, root=root, renames=renames)
+    except ValueError as error:
+        print(f"No GUID in {error}", file=sys.stderr)
+        raise SystemExit(1) from None
+
+
+def _read_plan(plan_path: str) -> tuple[FileRename, ...]:
     reader = ReadFileRenames()
     try:
         return reader.call(path=plan_path)

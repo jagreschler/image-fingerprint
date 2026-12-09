@@ -111,6 +111,7 @@ class PerformRenames:
         destination_path = Path(folder) / destination
         if destination_path.exists():
             self._failed(source=source, destination=destination, reason="File exists")
+        destination_path.parent.mkdir(parents=True, exist_ok=True)
         try:
             source_path.rename(destination_path)
         except OSError as error:
