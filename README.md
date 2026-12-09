@@ -10,12 +10,12 @@ Sort similar JPEGs in one step:
 image-fingerprint sort FOLDER --move-to ROOT
 ```
 
-That groups the folder, writes a rename plan, and renames each planned file into `ROOT/<first GUID character>/`. It writes `groups-`, `plan-`, and `undo-` CSV files named with the local time in the current directory, and prints one summary line per step. `--threshold N` sets how many differing bits still count as the same picture. The default is 8. A photo that is not in a pair stays where it is. If the plan is empty, or a destination is already taken, nothing is renamed.
+That groups the folder, writes a rename plan, and renames each planned file into `ROOT/<first GUID character>/`. It writes `groups-`, `plan-`, and `undo-` CSV files named with the local time in the current directory, and prints one summary line per step. `--threshold N` sets how many differing bits still count as the same picture. The default is 8. A photo that is not in a pair stays where it is. If the plan is empty, nothing is renamed. A taken edited name moves forward one second until it is free. Apply still stops if a destination file is already there.
 
 Or run the steps yourself:
 
 1. `image-fingerprint group FOLDER`
-2. `image-fingerprint rename-plan GROUPS_CSV`
+2. `image-fingerprint rename-plan GROUPS_CSV --move-to ROOT`
 3. `image-fingerprint apply-renames PLAN_CSV --move-to ROOT`
 4. `image-fingerprint undo-renames UNDO_CSV`
 

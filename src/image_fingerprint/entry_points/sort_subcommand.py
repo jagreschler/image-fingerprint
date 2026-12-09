@@ -31,6 +31,7 @@ def sort_subcommand(
     rename_plan_subcommand(
         groups_csv=groups_path,
         output=plan_path,
+        move_to=move_to,
         now=now,
     )
     reader = ReadFileRenames()

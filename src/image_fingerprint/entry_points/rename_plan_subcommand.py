@@ -16,6 +16,7 @@ def rename_plan_subcommand(
     groups_csv: str,
     output: str | None = None,
     folder: str | None = None,
+    move_to: str | None = None,
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
@@ -39,6 +40,7 @@ def rename_plan_subcommand(
         files=files,
         new_guid=NewUuid4(),
         modified_time=ReadModifiedTime(),
+        move_to=move_to,
     )
     writer = WriteRenamePlan()
     try:
