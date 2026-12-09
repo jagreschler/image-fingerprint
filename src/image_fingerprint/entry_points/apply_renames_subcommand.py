@@ -2,8 +2,8 @@ import sys
 from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
-from image_fingerprint.commands.read_csv_folder import ReadCsvFolder
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
+from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
 
 
@@ -14,7 +14,7 @@ def apply_renames_subcommand(
     folder: str | None = None,
 ) -> None:
     renames = _read_plan(plan_path)
-    folder = _chosen_folder(given=folder, csv_path=plan_path)
+    folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
@@ -49,14 +49,3 @@ def _read_plan(plan_path: str):
     except ValueError:
         print(f"Not a rename CSV: {plan_path}", file=sys.stderr)
         raise SystemExit(1) from None
-
-
-def _chosen_folder(*, given: str | None, csv_path: str) -> str:
-    if given:
-        return given
-    reader = ReadCsvFolder()
-    stored = reader.call(path=csv_path)
-    if not stored:
-        print(f"No folder in {csv_path}. Pass --folder.", file=sys.stderr)
-        raise SystemExit(1) from None
-    return stored

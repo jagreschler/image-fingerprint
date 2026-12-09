@@ -15,7 +15,7 @@ def run(args: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
-def write_groups(path: Path, folder: Path, photos: tuple[str, ...]) -> None:
+def write_groups(path: Path, photos: tuple[str, ...]) -> None:
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["group", "path", "fingerprint"])
@@ -86,7 +86,7 @@ def test_old_groups_csv_still_accepts_a_folder_flag(tmp_path: Path) -> None:
     place(folder, "a.jpg", b"aaa")
     place(folder, "b.jpg", b"bbb")
     groups = tmp_path / "groups.csv"
-    write_groups(groups, folder, ("a.jpg", "b.jpg"))
+    write_groups(groups, ("a.jpg", "b.jpg"))
     plan = tmp_path / "plan.csv"
     completed = run(
         [

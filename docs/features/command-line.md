@@ -6,6 +6,7 @@ The `image-fingerprint` command is the way to run this package from the terminal
 
 - `src/image_fingerprint/entry_points/cli.py`
 - `src/image_fingerprint/entry_points/register_subcommands.py`
+- `src/image_fingerprint/entry_points/chosen_folder.py`
 - `src/image_fingerprint/entry_points/fingerprint_subcommand.py`
 - `src/image_fingerprint/entry_points/compare_subcommand.py`
 - `src/image_fingerprint/entry_points/group_subcommand.py`
