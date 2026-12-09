@@ -45,3 +45,15 @@ The default threshold is 8. Distance 8 or less is a match, and 9 is not. Eight l
 Photos of one scene often form a chain. A crop looks like the original, and a smaller copy looks like the crop, but the crop and another edit can sit farther apart than the threshold. **Single linkage** puts two photos in the same group when their fingerprints are within the threshold, or when a chain of photos connects them. Each pair is checked. Union-find records which photos belong together.
 
 The command writes that result to a CSV and leaves every photo where it is. The file is a list a person can open, sort, and check. Moving or renaming would risk the only copy of a picture. The columns are `group`, `path`, and `fingerprint`. Group numbers start at 1, in the order of each group's first photo after the paths are sorted. A photo with no partner is still a row, in a group of its own.
+
+## 2026-12-09 — A rename plan, not a rename
+
+The next step after grouping is a name for each photo, but this command only writes the names. A person can open the CSV and check it. Nothing is renamed, moved, or edited. Applying the plan, and writing an undo file, is a later change. A wrong plan should be harmless.
+
+Photos in one group share one GUID. A GUID is any UUID written as eight, four, four, four, and twelve hex characters. It does not have to be version 4, and it does not have to be lowercase. Matching ignores case, but the plan copies the letters exactly as they appear in the filename, so an uppercase id stays uppercase.
+
+The original file is named `<guid>-original` plus its extension. An existing file whose name already ends in `-original` keeps that role. Otherwise the oldest file, by its modified time, is the original, unless that file is already an `-edited` name for this GUID. Every other unsorted file is an edit: `<guid>-edited-YYYY-MM-DD-HH-mm-SS`, using that file's modified time in local time. Two new edits saved in the same second get `-2`, then `-3`. The extension keeps the case it already has, such as `.JPG`.
+
+A name that already has this GUID and an `-original` or `-edited` suffix is already sorted. It keeps that name and gets no row. A bare `<guid>.ext` is not sorted yet: it becomes `-original` when it is the original, and `-edited-<timestamp>` otherwise. A new name must not match a name that is staying, a name already on disk, or another planned name.
+
+A group of one photo is left out of the plan. If a group already contains one GUID, that GUID is reused. Two different GUIDs in one group, or a new name that is already taken, skips that group with a warning instead of inventing a second name.
