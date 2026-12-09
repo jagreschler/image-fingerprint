@@ -1,0 +1,99 @@
+import argparse
+
+from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
+
+
+def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
+    fingerprint_parser = subcommands.add_parser(
+        "fingerprint",
+        help="Print the perceptual hash of one image.",
+    )
+    fingerprint_parser.add_argument("path", help="Path to an image file.")
+    compare_parser = subcommands.add_parser(
+        "compare",
+        help="Compare two images by fingerprint distance.",
+    )
+    compare_parser.add_argument(
+        "path_a",
+        metavar="PATH_A",
+        help="Path to the first image.",
+    )
+    compare_parser.add_argument(
+        "path_b",
+        metavar="PATH_B",
+        help="Path to the second image.",
+    )
+    compare_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
+    group_parser = subcommands.add_parser(
+        "group",
+        help="Group similar photos in a folder into a CSV.",
+    )
+    group_parser.add_argument("folder", help="Folder of photos to group.")
+    group_parser.add_argument(
+        "--output",
+        required=True,
+        help="CSV file to write.",
+    )
+    group_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
+    rename_plan_parser = subcommands.add_parser(
+        "rename-plan",
+        help="Write a preview of new photo names.",
+    )
+    rename_plan_parser.add_argument(
+        "groups_csv",
+        metavar="GROUPS_CSV",
+        help="Groups CSV from the group command.",
+    )
+    rename_plan_parser.add_argument(
+        "--folder",
+        required=True,
+        help="Folder the group paths are relative to.",
+    )
+    rename_plan_parser.add_argument(
+        "--output",
+        required=True,
+        help="CSV file to write.",
+    )
+    apply_parser = subcommands.add_parser(
+        "apply-renames",
+        help="Rename files from a plan CSV and write an undo CSV.",
+    )
+    apply_parser.add_argument(
+        "plan_csv",
+        metavar="PLAN_CSV",
+        help="Rename plan CSV with old_path and new_path.",
+    )
+    apply_parser.add_argument(
+        "--folder",
+        required=True,
+        help="Folder the plan paths are relative to.",
+    )
+    apply_parser.add_argument(
+        "--undo",
+        required=True,
+        help="CSV file to write so the renames can be undone.",
+    )
+    undo_parser = subcommands.add_parser(
+        "undo-renames",
+        help="Reverse renames recorded in an undo CSV.",
+    )
+    undo_parser.add_argument(
+        "undo_csv",
+        metavar="UNDO_CSV",
+        help="Undo CSV written by apply-renames.",
+    )
+    undo_parser.add_argument(
+        "--folder",
+        required=True,
+        help="Folder the undo paths are relative to.",
+    )
