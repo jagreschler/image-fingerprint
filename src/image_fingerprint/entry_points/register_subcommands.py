@@ -56,8 +56,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     rename_plan_parser.add_argument(
         "--folder",
-        required=True,
-        help="Folder the group paths are relative to.",
+        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
     )
     rename_plan_parser.add_argument(
         "--output",
@@ -75,8 +74,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     apply_parser.add_argument(
         "--folder",
-        required=True,
-        help="Folder the plan paths are relative to.",
+        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
     )
     apply_parser.add_argument(
         "--undo",
@@ -94,6 +92,5 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     undo_parser.add_argument(
         "--folder",
-        required=True,
-        help="Folder the undo paths are relative to.",
+        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
     )

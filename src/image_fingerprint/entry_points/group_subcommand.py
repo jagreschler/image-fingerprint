@@ -21,7 +21,7 @@ def group_subcommand(*, folder: str, output: str, threshold: int) -> None:
     rows = grouper.call(photos=photos, threshold=threshold)
     writer = WriteGroupsCsv()
     try:
-        writer.call(rows=rows, output=output)
+        writer.call(rows=rows, output=output, folder=folder)
     except OSError:
         print(f"Can't write: {output}", file=sys.stderr)
         raise SystemExit(1) from None

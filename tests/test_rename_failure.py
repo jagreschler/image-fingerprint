@@ -58,7 +58,8 @@ def test_second_rename_keeps_the_first_undo_row(
     assert "Traceback" not in captured.err
     with undo.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.reader(handle))
-    assert rows == [["old_path", "new_path"], ["one.jpg", "a.jpg"]]
+    assert [row[:2] for row in rows] == [["old_path", "new_path"], ["one.jpg", "a.jpg"]]
+    assert rows[1][2] == str(folder.resolve())
     assert (folder / "one.jpg").read_bytes() == b"aaa"
     assert (folder / "b.jpg").read_bytes() == b"bbb"
 

@@ -19,24 +19,32 @@ class PerformRenames:
             for row in renames
             if row.old_path != row.new_path
         ]
+        stored_folder = str(Path(folder).resolve())
         if undo_path is None:
-            return self._finish(folder=folder, pending=pending, writer=None, handle=None)
+            return self._finish(
+                folder=folder,
+                pending=pending,
+                writer=None,
+                handle=None,
+                stored_folder=stored_folder,
+            )
         handle = Path(undo_path).open("x", encoding="utf-8", newline="")
         try:
             writer = csv.writer(handle)
-            writer.writerow(["old_path", "new_path"])
+            writer.writerow(["old_path", "new_path", "folder"])
             self._flush(handle)
             count = self._finish(
                 folder=folder,
                 pending=pending,
                 writer=writer,
                 handle=handle,
+                stored_folder=stored_folder,
             )
         finally:
             handle.close()
         return count
 
-    def _finish(self, *, folder, pending, writer, handle) -> int:
+    def _finish(self, *, folder, pending, writer, handle, stored_folder) -> int:
         remaining = list(pending)
         finished = 0
         parks = 0
@@ -58,14 +66,25 @@ class PerformRenames:
                     writer=writer,
                     handle=handle,
                     finished=finished,
+                    stored_folder=stored_folder,
                 )
         return finished
 
-    def _complete(self, *, folder, item, remaining, writer, handle, finished) -> int:
+    def _complete(
+        self,
+        *,
+        folder,
+        item,
+        remaining,
+        writer,
+        handle,
+        finished,
+        stored_folder,
+    ) -> int:
         original, current, final = item
         self._move(folder=folder, source=current, destination=final)
         if writer is not None:
-            writer.writerow([final, original])
+            writer.writerow([final, original, stored_folder])
             self._flush(handle)
         remaining.remove(item)
         return finished + 1
