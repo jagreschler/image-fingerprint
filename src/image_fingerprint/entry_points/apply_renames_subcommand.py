@@ -16,9 +16,8 @@ def apply_renames_subcommand(
     folder: str | None = None,
     now: datetime | None = None,
 ) -> None:
-    when = now or datetime.now()
     namer = BuildTimestampedPath()
-    undo_path = namer.call(kind="undo", now=when, given=undo_path)
+    undo_file = namer.call(kind="undo", given=undo_path, now=now)
     renames = _read_plan(plan_path)
     folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():
@@ -26,23 +25,23 @@ def apply_renames_subcommand(
         raise SystemExit(1) from None
     command = ApplyRenames()
     try:
-        result = command.call(folder=folder, renames=renames, undo_path=undo_path)
+        result = command.call(folder=folder, renames=renames, undo_path=undo_file)
     except RenameFailed as error:
         print(
             f"Rename failed: {error.old_path} -> {error.new_path} ({error.reason}). "
-            f"Undo file lists what was done: {undo_path}",
+            f"Undo file lists what was done: {undo_file}",
             file=sys.stderr,
         )
         raise SystemExit(1) from None
     except OSError:
-        print(f"Can't write: {undo_path}", file=sys.stderr)
+        print(f"Can't write: {undo_file}", file=sys.stderr)
         raise SystemExit(1) from None
     if result.problems:
         for line in result.problems:
             print(line, file=sys.stderr)
         raise SystemExit(1) from None
     word = "file" if result.renamed == 1 else "files"
-    print(f"Renamed {result.renamed} {word} -> undo: {undo_path}")
+    print(f"Renamed {result.renamed} {word} -> undo: {undo_file}")
 
 
 def _read_plan(plan_path: str):

@@ -17,9 +17,8 @@ def group_subcommand(
     output: str | None = None,
     now: datetime | None = None,
 ) -> None:
-    when = now or datetime.now()
     namer = BuildTimestampedPath()
-    output = namer.call(kind="groups", now=when, given=output)
+    output_path = namer.call(kind="groups", given=output, now=now)
     lister = ListJpegFiles()
     try:
         paths = lister.call(folder=folder)
@@ -32,11 +31,11 @@ def group_subcommand(
     rows = grouper.call(photos=photos, threshold=threshold)
     writer = WriteGroupsCsv()
     try:
-        writer.call(rows=rows, output=output, folder=folder)
+        writer.call(rows=rows, output=output_path, folder=folder)
     except OSError:
-        print(f"Can't write: {output}", file=sys.stderr)
+        print(f"Can't write: {output_path}", file=sys.stderr)
         raise SystemExit(1) from None
     group_count = len({row.group for row in rows})
     photo_word = "photo" if len(rows) == 1 else "photos"
     group_word = "group" if group_count == 1 else "groups"
-    print(f"{len(rows)} {photo_word} in {group_count} {group_word} -> {output}")
+    print(f"{len(rows)} {photo_word} in {group_count} {group_word} -> {output_path}")

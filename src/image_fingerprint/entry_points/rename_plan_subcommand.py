@@ -18,9 +18,8 @@ def rename_plan_subcommand(
     folder: str | None = None,
     now: datetime | None = None,
 ) -> None:
-    when = now or datetime.now()
     namer = BuildTimestampedPath()
-    output = namer.call(kind="plan", now=when, given=output)
+    output_path = namer.call(kind="plan", given=output, now=now)
     reader = ReadGroupsCsv()
     try:
         files = reader.call(path=groups_csv)
@@ -43,12 +42,12 @@ def rename_plan_subcommand(
     )
     writer = WriteRenamePlan()
     try:
-        writer.call(rows=rows, output=output, folder=folder)
+        writer.call(rows=rows, output=output_path, folder=folder)
     except OSError:
-        print(f"Can't write: {output}", file=sys.stderr)
+        print(f"Can't write: {output_path}", file=sys.stderr)
         raise SystemExit(1) from None
     file_count = len(rows)
     group_count = len({row.group for row in rows})
     file_word = "file" if file_count == 1 else "files"
     group_word = "group" if group_count == 1 else "groups"
-    print(f"{file_count} {file_word} to rename in {group_count} {group_word} -> {output}")
+    print(f"{file_count} {file_word} to rename in {group_count} {group_word} -> {output_path}")
