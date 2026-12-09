@@ -3,7 +3,7 @@ from pathlib import Path
 
 from image_fingerprint.commands.apply_renames import ApplyRenames
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
-from image_fingerprint.commands.rename_failed import RenameFailed
+from image_fingerprint.errors.rename_failed import RenameFailed
 
 
 def apply_renames_subcommand(*, plan_path: str, folder: str, undo_path: str) -> None:

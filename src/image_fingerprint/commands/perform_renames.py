@@ -2,7 +2,7 @@ import csv
 import os
 from pathlib import Path
 
-from image_fingerprint.commands.rename_failed import RenameFailed
+from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.value_objects.file_rename import FileRename
 
 

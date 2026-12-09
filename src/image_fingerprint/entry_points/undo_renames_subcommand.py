@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 from image_fingerprint.commands.read_file_renames import ReadFileRenames
-from image_fingerprint.commands.rename_failed import RenameFailed
+from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.commands.undo_renames import UndoRenames
 
 
