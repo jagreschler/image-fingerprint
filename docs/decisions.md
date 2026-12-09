@@ -57,3 +57,11 @@ The original file is named `<guid>-original` plus its extension. An existing fil
 A name that already has this GUID and an `-original` or `-edited` suffix is already sorted. It keeps that name and gets no row. A bare `<guid>.ext` is not sorted yet: it becomes `-original` when it is the original, and `-edited-<timestamp>` otherwise. A new name must not match a name that is staying, a name already on disk, or another planned name.
 
 A group of one photo is left out of the plan. If a group already contains one GUID, that GUID is reused. Two different GUIDs in one group, or a new name that is already taken, skips that group with a warning instead of inventing a second name.
+
+## 2026-12-09 — Apply the plan, and keep an undo
+
+`apply-renames` changes names only. The bytes of each file stay the same. `undo-renames` puts those names back.
+
+The whole plan is checked before the first rename. If a source file is missing, or a destination already exists and is not itself moving in this plan, nothing is renamed and the undo file is not created. A row whose two paths are the same is skipped. An undo file that is already there is left untouched, and nothing is renamed.
+
+A chain, where A moves to B and B moves to C, is renamed from the free end, so each step lands on a name that is already clear. A swap, where two files trade names, parks one file under a temporary name in the same folder, then finishes both moves. That temporary name is not a row in the undo file. The undo file is created and flushed before the first rename. Each finished planned rename is appended as the reverse pair and flushed, so a crash leaves an undo file for the renames that reached their final names. `undo-renames` reads that file and uses the same checks.
