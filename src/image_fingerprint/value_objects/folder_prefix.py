@@ -3,14 +3,13 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class FolderPrefix:
-    clause: str
-    parameters: tuple[str, int, str]
+    folder: str
 
-    def __init__(self, *, folder: str) -> None:
-        child = folder + "/"
-        object.__setattr__(self, "clause", "path = ? OR substr(path, 1, ?) = ?")
-        object.__setattr__(
-            self,
-            "parameters",
-            (folder, len(child), child),
-        )
+    @property
+    def clause(self) -> str:
+        return "path = ? OR substr(path, 1, ?) = ?"
+
+    @property
+    def parameters(self) -> tuple[str, int, str]:
+        child = self.folder + "/"
+        return (self.folder, len(child), child)
