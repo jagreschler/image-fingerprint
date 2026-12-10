@@ -49,6 +49,16 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
+    overlaps_parser = subcommands.add_parser(
+        "overlaps",
+        help="List folders that share likely-duplicate photos from the cache.",
+    )
+    overlaps_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
     rename_plan_parser = subcommands.add_parser(
         "rename-plan",
         help="Write a preview of new photo names.",

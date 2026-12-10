@@ -5,6 +5,7 @@ from pathlib import Path
 
 from image_fingerprint.commands.open_fingerprint_cache import OpenFingerprintCache
 from image_fingerprint.commands.resolve_cache_path import ResolveCachePath
+from image_fingerprint.value_objects.cached_fingerprint import CachedFingerprint
 from image_fingerprint.value_objects.cached_hashes import CachedHashes
 
 COMMIT_EVERY = 500
@@ -103,6 +104,22 @@ class FingerprintCache:
                 self._pending = 0
         except sqlite3.Error:
             return
+
+    def photos(self) -> tuple[CachedFingerprint, ...]:
+        connection = self._connection
+        if connection is None:
+            return ()
+        try:
+            rows = connection.execute(
+                "SELECT path, phash, dhash, ahash FROM fingerprints WHERE phash IS NOT NULL",
+            ).fetchall()
+        except sqlite3.Error:
+            return ()
+        collected = []
+        for row in rows:
+            photo = CachedFingerprint(path=row[0], phash=row[1], dhash=row[2], ahash=row[3])
+            collected.append(photo)
+        return tuple(collected)
 
     def move(self, *, source: str, destination: str) -> None:
         if source == destination:
