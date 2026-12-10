@@ -21,6 +21,15 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         metavar="PATH",
         help="Folder to forget. Photos stay on disk. ./ and ~ are accepted.",
     )
+    prune_parser = subcommands.add_parser(
+        "prune",
+        help="Remove cached fingerprints whose files are gone.",
+    )
+    prune_parser.add_argument(
+        "path",
+        metavar="FOLDER",
+        help="Folder to prune. Rows for files still on disk stay. ./ and ~ are accepted.",
+    )
     compare_parser = subcommands.add_parser(
         "compare",
         help="Compare two images by fingerprint distance.",

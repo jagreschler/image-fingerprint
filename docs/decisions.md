@@ -175,3 +175,13 @@ Jason does not want to open CSVs to check which photos match across folders. `du
 Jason scans his folders, then uses `duplicate-report` to decide which ones he still wants in later reports. `forget PATH` deletes the cache rows for that folder and leaves every photo file where it is. The path is expanded (`~`) and resolved to an absolute path, the same way a stored fingerprint path is saved, so `./memes` and `~/x` match even when that folder is already gone.
 
 A row is removed when its path is exactly that folder, or when it continues with `/` after that folder. The check is `substr(path, 1, ?) = ?` with the length and the prefix passed as parameters. `memes` does not match `memes2`. A `_` or `%` in the name stays a literal character. The delete is committed. Running the command again is safe and prints `Nothing cached under <path>.`
+
+## 2026-12-10 — Prune drops cache rows whose files are gone
+
+Jason wants a later duplicate report to skip photos he already deleted, and to keep every photo that is still on disk. `prune FOLDER` removes a cached row only when that file is no longer there. Running it again is safe and prints `Nothing to prune under <path>.`
+
+The folder is expanded and resolved once, the same way a stored path is saved. If that folder is not on disk, nothing is deleted. An external drive that is not mounted must not wipe the cache for it. The command prints `Folder not found: <path>. Nothing pruned.` and exits 1.
+
+The rows under the folder use the same prefix rule as `forget`: the path equals the folder, or it continues with `/` after the folder, checked with `substr` and bound parameters. `memes` does not match `memes2`. The delete is committed.
+
+The prefix read lives in `CachedPathsUnder`. Deleting those missing paths lives in `DeleteCachedPaths`. `forget`'s delete moved to `ForgetCachedFolder` so `fingerprint_cache.py` stays the open cache and does not grow past 150 lines. Each of those classes asks the open cache for its connection.

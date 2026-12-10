@@ -15,6 +15,7 @@ from image_fingerprint.entry_points.fingerprint_subcommand import (
 from image_fingerprint.entry_points.forget_subcommand import forget_subcommand
 from image_fingerprint.entry_points.group_subcommand import group_subcommand
 from image_fingerprint.entry_points.overlaps_subcommand import overlaps_subcommand
+from image_fingerprint.entry_points.prune_subcommand import prune_subcommand
 from image_fingerprint.entry_points.register_subcommands import register_subcommands
 from image_fingerprint.entry_points.rename_plan_subcommand import (
     rename_plan_subcommand,
@@ -43,6 +44,9 @@ def _main() -> None:
         return
     if arguments.command == "forget":
         forget_subcommand(path=arguments.path)
+        return
+    if arguments.command == "prune":
+        prune_subcommand(path=arguments.path)
         return
     if arguments.command == "compare":
         compare_subcommand(
