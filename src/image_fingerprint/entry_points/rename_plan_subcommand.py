@@ -9,6 +9,9 @@ from image_fingerprint.commands.read_groups_csv import ReadGroupsCsv
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.commands.write_rename_plan import WriteRenamePlan
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
+from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
+from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
+from image_fingerprint.value_objects.grouped_file import GroupedFile
 from image_fingerprint.value_objects.rename_plan_row import RenamePlanRow
 
 
@@ -18,6 +21,7 @@ def rename_plan_subcommand(
     output: str | None = None,
     folder: str | None = None,
     move_to: str | None = None,
+    per_folder: int = DEFAULT_PER_FOLDER,
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
@@ -39,6 +43,17 @@ def rename_plan_subcommand(
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
+    placed_depth = 1
+    recorded: int | None = None
+    if move_to is not None:
+        chooser = ChooseGuidDepth()
+        placed_depth = chooser.call(
+            root=move_to,
+            per_folder=per_folder,
+            folder=folder,
+            relative_paths=_paths_in_groups(files),
+        )
+        recorded = placed_depth
     planner = PlanRenames()
     rows = planner.call(
         folder=folder,
@@ -46,9 +61,17 @@ def rename_plan_subcommand(
         new_guid=NewUuid4(),
         modified_time=ReadModifiedTime(),
         move_to=move_to,
+        depth=placed_depth,
     )
-    _write_plan(rows=rows, output_path=output_path, folder=folder)
+    _write_plan(rows=rows, output_path=output_path, folder=folder, depth=recorded)
     _print_summary(rows=rows, output_path=output_path)
+
+
+def _paths_in_groups(files: tuple[GroupedFile, ...]) -> tuple[str, ...]:
+    counts: dict[int, int] = {}
+    for item in files:
+        counts[item.group] = counts.get(item.group, 0) + 1
+    return tuple(item.path for item in files if counts[item.group] >= 2)
 
 
 def _write_plan(
@@ -56,10 +79,11 @@ def _write_plan(
     rows: tuple[RenamePlanRow, ...],
     output_path: str,
     folder: str,
+    depth: int | None = None,
 ) -> None:
     writer = WriteRenamePlan()
     try:
-        writer.call(rows=rows, output=output_path, folder=folder)
+        writer.call(rows=rows, output=output_path, folder=folder, depth=depth)
     except OSError:
         print(f"Can't write: {output_path}", file=sys.stderr)
         raise SystemExit(1) from None

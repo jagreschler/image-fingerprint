@@ -80,6 +80,7 @@ def _main() -> None:
             folder=arguments.folder,
             output=arguments.output,
             move_to=arguments.move_to,
+            per_folder=arguments.per_folder,
         )
         return
     if arguments.command == "apply-renames":
@@ -88,6 +89,7 @@ def _main() -> None:
             folder=arguments.folder,
             undo_path=arguments.undo,
             move_to=arguments.move_to,
+            per_folder=arguments.per_folder,
         )
         return
     if arguments.command == "sort":
@@ -95,6 +97,7 @@ def _main() -> None:
             folders=tuple(arguments.folders),
             threshold=arguments.threshold,
             move_to=arguments.move_to,
+            per_folder=arguments.per_folder,
         )
         return
     if arguments.command == "repair":

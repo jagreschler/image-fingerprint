@@ -13,6 +13,7 @@ class ShiftTakenEditedNames:
         move_to: str | None,
         named: tuple[tuple[GroupedFile, str], ...],
         taken: set[str],
+        depth: int,
     ) -> tuple[tuple[GroupedFile, str], ...]:
         locator = BuildRenameDestination()
         advancer = AdvanceEditedStamp()
@@ -35,6 +36,7 @@ class ShiftTakenEditedNames:
                 relative_path=relative_path,
                 claimed=claimed,
                 locator=locator,
+                depth=depth,
             )
             shifted.append((member, relative_path))
         for member, relative_path in changers:
@@ -46,6 +48,7 @@ class ShiftTakenEditedNames:
                     relative_path=relative_path,
                     claimed=claimed,
                     locator=locator,
+                    depth=depth,
                 )
                 shifted.append((member, relative_path))
                 continue
@@ -58,6 +61,7 @@ class ShiftTakenEditedNames:
                 current=current,
                 locator=locator,
                 advancer=advancer,
+                depth=depth,
             )
             self._claim(
                 folder=folder,
@@ -65,6 +69,7 @@ class ShiftTakenEditedNames:
                 relative_path=free_path,
                 claimed=claimed,
                 locator=locator,
+                depth=depth,
             )
             shifted.append((member, free_path))
         return tuple(shifted)
@@ -77,11 +82,13 @@ class ShiftTakenEditedNames:
         relative_path: str,
         claimed: set[str],
         locator: BuildRenameDestination,
+        depth: int,
     ) -> None:
         destination = locator.call(
             folder=folder,
             move_to=move_to,
             relative_path=relative_path,
+            depth=depth,
         )
         claimed.add(destination)
 
@@ -95,12 +102,14 @@ class ShiftTakenEditedNames:
         current: str,
         locator: BuildRenameDestination,
         advancer: AdvanceEditedStamp,
+        depth: int,
     ) -> str:
         candidate = relative_path
         destination = locator.call(
             folder=folder,
             move_to=move_to,
             relative_path=candidate,
+            depth=depth,
         )
         while destination in claimed or self._blocks(destination, current):
             advanced = advancer.call(filename=Path(candidate).name)
@@ -111,6 +120,7 @@ class ShiftTakenEditedNames:
                 folder=folder,
                 move_to=move_to,
                 relative_path=candidate,
+                depth=depth,
             )
         return candidate
 

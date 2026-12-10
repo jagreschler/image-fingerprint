@@ -29,7 +29,7 @@ def run_move(plan: Path, folder: Path, root: Path, undo: Path):
 
 def test_uppercase_guid_lands_in_the_lowercase_folder(tmp_path: Path) -> None:
     command = BuildGuidFolderPath()
-    path = command.call(root=str(tmp_path / "by-guid"), filename=NEW_NAME)
+    path = command.call(root=str(tmp_path / "by-guid"), filename=NEW_NAME, depth=1)
     assert Path(path) == (tmp_path / "by-guid" / "a" / NEW_NAME).resolve()
 
 

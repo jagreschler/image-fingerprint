@@ -2,8 +2,10 @@ import argparse
 
 from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
 from image_fingerprint.entry_points.register_file_subcommands import (
+    per_folder_value,
     register_file_subcommands,
 )
+from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
 
 
 def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
@@ -106,7 +108,13 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     sort_parser.add_argument(
         "--move-to",
-        help="Also move each renamed file into ROOT/<first GUID character>/.",
+        help="Move each renamed file into GUID-prefix folders under ROOT, all at one depth.",
+    )
+    sort_parser.add_argument(
+        "--per-folder",
+        type=per_folder_value,
+        default=DEFAULT_PER_FOLDER,
+        help="How many photos belong in one GUID folder. The default is 100.",
     )
     sort_parser.add_argument(
         "--threshold",

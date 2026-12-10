@@ -11,6 +11,7 @@ class FileAlreadyPlaced:
         move_to: str | None,
         member_path: str,
         new_path: str,
+        depth: int,
     ) -> bool:
         if new_path != member_path:
             return False
@@ -21,6 +22,7 @@ class FileAlreadyPlaced:
             folder=folder,
             move_to=move_to,
             relative_path=member_path,
+            depth=depth,
         )
         current = (Path(folder) / member_path).resolve()
         return current == Path(destination)
