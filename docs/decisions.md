@@ -121,3 +121,9 @@ The groups and plan CSVs still have one `folder` column, and every path in the f
 `sort` into a GUID library on another volume failed with `[Errno 18] Cross-device link`. `os.rename` cannot move a file from one drive to another, so apply stopped and undo would have had the same limit on the way back.
 
 A move still tries `os.rename` first, which is what happens on one drive. When that raises `EXDEV`, the file is copied with `shutil.copy2`, which keeps the modified time, onto a temporary name in the destination folder. That temporary file is renamed into place, and only then is the source deleted. If the source cannot be deleted, the destination copy is removed and the move is not recorded, so the photo is not left in both places. Apply and undo both use this path. If the copy stops halfway, the temporary file is removed and the source stays, so the destination is never a partial photo. An existing destination is still never replaced. A later sort moves whatever is not already in its final place, and the sort after that plans nothing.
+
+## 2026-12-09 — A JPEG missing its last bytes is still a photo
+
+Some real JPEGs are a few bytes short at the end. Pillow raises `OSError: image file is truncated`, and `FingerprintImage` turned that into `ValueError`, so `sort` printed `Skipping, not an image`. macOS Preview opens the same files.
+
+While a file is hashed, Pillow is allowed to load a truncated image. The previous value of that setting is put back afterward, including when the hash fails, so other Pillow use in the same process is unchanged. A file that is not an image still raises `ValueError` and is skipped.
