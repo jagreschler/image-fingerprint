@@ -7,8 +7,10 @@ class DeleteCachedPaths:
             return 0
         cache = FingerprintCache.current()
         connection = cache.connection()
-        marks = ", ".join("?" for _ in paths)
-        statement = f"DELETE FROM fingerprints WHERE path IN ({marks})"
-        cursor = connection.execute(statement, paths)
+        before = connection.total_changes
+        parameters = []
+        for path in paths:
+            parameters.append((path,))
+        connection.executemany("DELETE FROM fingerprints WHERE path = ?", parameters)
         connection.commit()
-        return cursor.rowcount
+        return connection.total_changes - before

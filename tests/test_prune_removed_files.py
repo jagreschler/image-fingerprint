@@ -75,6 +75,27 @@ def test_a_nested_missing_file_is_pruned(
     assert str(deeper.resolve()) not in remaining
 
 
+def test_more_than_one_thousand_missing_rows_are_pruned(
+    tmp_path: Path,
+    fingerprint_cache: Path,
+) -> None:
+    folder = tmp_path / "memes"
+    folder.mkdir()
+    kept = folder / "kept.jpg"
+    kept.write_bytes(b"keep")
+    store(kept)
+    sibling = tmp_path / "memes2" / "a.jpg"
+    store(sibling)
+    index = 0
+    while index < 1200:
+        store(folder / f"{index}.jpg")
+        index += 1
+    pruned = PruneFolder().call(path=str(folder))
+    assert pruned.count == 1200
+    remaining = saved_paths(fingerprint_cache)
+    assert remaining == {str(kept.resolve()), str(sibling.resolve())}
+
+
 def test_the_second_run_prunes_nothing(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
