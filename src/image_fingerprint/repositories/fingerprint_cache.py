@@ -108,13 +108,10 @@ class FingerprintCache:
     def photos(self) -> tuple[CachedFingerprint, ...]:
         connection = self._connection
         if connection is None:
-            return ()
-        try:
-            rows = connection.execute(
-                "SELECT path, phash, dhash, ahash FROM fingerprints WHERE phash IS NOT NULL",
-            ).fetchall()
-        except sqlite3.Error:
-            return ()
+            raise sqlite3.OperationalError("fingerprint cache is not open")
+        rows = connection.execute(
+            "SELECT path, phash, dhash, ahash FROM fingerprints WHERE phash IS NOT NULL",
+        ).fetchall()
         collected = []
         for row in rows:
             photo = CachedFingerprint(path=row[0], phash=row[1], dhash=row[2], ahash=row[3])

@@ -1,9 +1,15 @@
-from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
+import sqlite3
+import sys
+
 from image_fingerprint.queries.find_folder_overlaps import FindFolderOverlaps
 
 
-def overlaps_subcommand(*, threshold: int = DEFAULT_THRESHOLD) -> None:
-    overlaps = FindFolderOverlaps().call(threshold=threshold)
+def overlaps_subcommand(*, threshold: int) -> None:
+    try:
+        overlaps = FindFolderOverlaps().call(threshold=threshold)
+    except sqlite3.Error:
+        print("Can't read the fingerprint cache.", file=sys.stderr)
+        raise SystemExit(1) from None
     if len(overlaps) == 0:
         print("No likely duplicates across folders.")
         return
