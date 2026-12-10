@@ -38,7 +38,13 @@ def group_subcommand(
     collector = CollectPhotoFingerprints()
     photos = collector.call(folder=base, paths=paths)
     grouper = GroupPhotos()
-    rows = grouper.call(photos=photos, threshold=threshold, folder=base)
+    rows = grouper.call(
+        photos=photos,
+        threshold=threshold,
+        folder=base,
+        stream=stream,
+        clock=clock,
+    )
     writer = WriteGroupsCsv()
     try:
         writer.call(rows=rows, output=output_path, folder=base)

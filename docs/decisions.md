@@ -185,3 +185,11 @@ The folder is expanded and resolved once, the same way a stored path is saved. I
 The rows under the folder use the same prefix rule as `forget`. That rule lives once, in `FolderPrefix`: the path equals the folder, or `substr` matches `folder + '/'`, with the length and the prefix passed as parameters. `memes` does not match `memes2`.
 
 Each missing path is deleted with its own `DELETE ... WHERE path = ?`, and those deletes share one commit. A folder of tens of thousands of missing files stays under SQLite's variable limit. The count is how many rows `total_changes` grew by. The prefix read lives in `CachedPathsUnder`. Deleting those missing paths lives in `DeleteCachedPaths`. `forget`'s delete moved to `ForgetCachedFolder` so `fingerprint_cache.py` stays the open cache and does not grow past 150 lines. Each of those classes asks the open cache for its connection.
+
+## 2026-12-10 — Grouping compares candidate pairs only
+
+Jason grouped 35,145 photos. After fingerprinting, the command sat at full CPU with nothing new on the screen. It compared every photo with every later photo, about 617 million pairs, and built a new comparison for each pair.
+
+Grouping now uses the same `PhashIndex` as `overlaps`. The index splits a 64-bit phash into one more band than the threshold: 9 bands at the default of 8. Two hashes that differ in at most that many bits cannot differ in every band, so they share one band and the earlier photo comes back as a candidate. That is the pigeonhole principle, and it is why a pair within the threshold is not missed. The index cannot make more than 64 bands. A threshold of 64 would need 65, so a pair that differs in every bit would be missed. Every threshold from 0 through 63, including the default, is covered.
+
+A candidate whose full distance is above the threshold is dropped before the match decision. The pairs that remain use the same `MatchPhotos` rule as before, including the borderline dhash and ahash check. `CompareFingerprints` and `DecideBorderline` are created once for the whole run. Union-find then builds the same groups as comparing every pair. While that runs, stderr shows `Grouping 1,234 of 35,145` on a terminal, with the same timing rules as the fingerprinting line.
