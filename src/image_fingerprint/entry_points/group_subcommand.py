@@ -26,7 +26,7 @@ def group_subcommand(
 ) -> None:
     namer = BuildTimestampedPath()
     moment = now or datetime.now()
-    output_path = namer.call(kind="groups", given=output, now=moment)
+    output_path = namer.call(kind="groups", given=output, now=moment, suffix=".csv")
     parent = FindCommonParent()
     base = parent.call(folders=folders)
     lister = CollectJpegPaths()
@@ -72,7 +72,7 @@ def _report_needs_repair(
     if len(missing) == 0:
         return
     namer = BuildTimestampedPath()
-    output_path = namer.call(kind="needs-repair", now=now)
+    output_path = namer.call(kind="needs-repair", now=now, suffix=".csv")
     writer = WriteNeedsRepair()
     try:
         writer.call(paths=missing, output=output_path, folder=folder)

@@ -62,6 +62,20 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
+    report_parser = subcommands.add_parser(
+        "duplicate-report",
+        help="Write an HTML page of likely-duplicate photos from the cache.",
+    )
+    report_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
+    )
+    report_parser.add_argument(
+        "--output",
+        help="HTML file to write. Defaults to duplicate-report-<timestamp>.html.",
+    )
     sort_parser = subcommands.add_parser(
         "sort",
         help="Group one or more folders, plan new names, and rename the photos.",
