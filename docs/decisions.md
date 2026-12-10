@@ -141,3 +141,9 @@ A JPEG is supposed to end with the two bytes `FF D9`. Some files are missing the
 A phash distance of 8 can be a real match or a false one. One false match was phash 8, dhash 18, and ahash 15. A true duplicate of the same original was 0, 0, and 0.
 
 The borderline band is the top two distances at whatever threshold is in use (`BORDERLINE_WIDTH` is 2): `threshold - 1` through `threshold`. With the default threshold of 8, that is still 7 and 8, so distance 6 or less matches on phash alone. A borderline pair also compares `imagehash.dhash` and `imagehash.average_hash`, and matches only when the average of the three distances is under the threshold. Above the threshold is not a match. The other two hashes are read only for a photo in a borderline pair, each file at most once per run. The groups CSV is unchanged. `compare` still reports the phash distance against the threshold.
+
+## 2026-12-09 — Fingerprints are remembered between runs
+
+Grouping the same folder again was decoding every photo, even when nothing had changed. The hashes are stored in a SQLite file, `fingerprints.sqlite`, under the user cache directory: `~/Library/Caches/image-fingerprint` on macOS, and `$XDG_CACHE_HOME/image-fingerprint` or `~/.cache/image-fingerprint` elsewhere. `IMAGE_FINGERPRINT_CACHE` overrides that path.
+
+A row is a hit only when the absolute path, the size, and the modified time in nanoseconds all match. A miss or a mismatch recomputes the hash and updates that row. phash is stored when a photo is fingerprinted. dhash and ahash are stored when a borderline pair needs them. A move keeps the same row and only changes the path, because a move keeps the size and the modified time. A missing cache is created. A corrupt one is deleted and created again, and the run continues.

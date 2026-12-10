@@ -3,6 +3,9 @@ from pathlib import Path
 import imagehash
 from PIL import Image, ImageFile, UnidentifiedImageError
 
+from image_fingerprint.commands.read_cached_fingerprint import ReadCachedFingerprint
+from image_fingerprint.commands.store_cached_fingerprint import StoreCachedFingerprint
+
 
 class FingerprintExtraHashes:
     def __init__(self) -> None:
@@ -12,8 +15,29 @@ class FingerprintExtraHashes:
         saved = self._saved.get(path)
         if saved is not None:
             return saved
+        image_path = Path(path)
+        if not image_path.is_file():
+            raise FileNotFoundError(path)
+        resolved = str(image_path.resolve())
+        recorded = image_path.stat()
+        cached = ReadCachedFingerprint().call(
+            path=resolved,
+            size=recorded.st_size,
+            mtime_ns=recorded.st_mtime_ns,
+        )
+        if cached is not None and cached[1] is not None and cached[2] is not None:
+            found = (cached[1], cached[2])
+            self._saved[path] = found
+            return found
         hashed = self._hash(path)
         self._saved[path] = hashed
+        StoreCachedFingerprint().call(
+            path=resolved,
+            size=recorded.st_size,
+            mtime_ns=recorded.st_mtime_ns,
+            dhash=hashed[0],
+            ahash=hashed[1],
+        )
         return hashed
 
     def _hash(self, path: str) -> tuple[str, str]:

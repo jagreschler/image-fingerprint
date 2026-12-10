@@ -2,9 +2,13 @@ import errno
 import shutil
 from pathlib import Path
 
+from image_fingerprint.commands.move_cached_fingerprint import MoveCachedFingerprint
+
 
 class MoveFile:
     def call(self, *, source: Path, destination: Path) -> None:
+        source_key = str(source.resolve())
+        destination_key = str(destination.resolve())
         if destination.exists():
             raise FileExistsError("File exists")
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -14,6 +18,7 @@ class MoveFile:
             if error.errno != errno.EXDEV:
                 raise
             self._copy(source=source, destination=destination)
+        MoveCachedFingerprint().call(source=source_key, destination=destination_key)
 
     def _copy(self, *, source: Path, destination: Path) -> None:
         temporary = self._temporary(destination)
