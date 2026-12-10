@@ -25,9 +25,9 @@ def test_a_prefix_does_not_match_a_longer_name_or_an_underscore(
     _store(wildcard)
     _store(outside)
     forgotten = ForgetFolder().call(path=str(tmp_path / "memes"))
-    assert forgotten == 1
+    assert forgotten.count == 1
     still_there = ForgetFolder().call(path=str(tmp_path / "a_b"))
-    assert still_there == 1
+    assert still_there.count == 1
     remaining = _saved_paths(fingerprint_cache)
     assert str(memes.resolve()) not in remaining
     assert str(underscored.resolve()) not in remaining
@@ -43,12 +43,16 @@ def test_a_relative_path_and_a_home_path_resolve(
     folder = tmp_path / "memes"
     _store(folder / "a.jpg")
     monkeypatch.chdir(tmp_path)
-    assert ForgetFolder().call(path="./memes") == 1
+    relative = ForgetFolder().call(path="./memes")
+    assert relative.count == 1
+    assert relative.folder == str(folder.resolve())
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     _store(home / "x" / "a.jpg")
-    assert ForgetFolder().call(path="~/x") == 1
+    expanded = ForgetFolder().call(path="~/x")
+    assert expanded.count == 1
+    assert expanded.folder == str((home / "x").resolve())
 
 
 def test_the_second_run_reports_nothing_and_keeps_the_file(
@@ -86,19 +90,18 @@ def test_two_photos_use_the_plural(
 
 def test_a_broken_cache_exits(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    _store(tmp_path / "memes" / "a.jpg")
-    cache = FingerprintCache.current()
-    connection = cache._connection
-    assert connection is not None
-    connection.close()
+    blocker = tmp_path / "not-a-directory"
+    blocker.write_text("file")
+    monkeypatch.setenv("IMAGE_FINGERPRINT_CACHE", str(blocker / "fingerprints.sqlite"))
     with pytest.raises(SystemExit) as raised:
         forget_subcommand(path=str(tmp_path / "memes"))
     captured = capsys.readouterr()
     assert raised.value.code == 1
     assert captured.out == ""
-    assert "cache" in captured.err
+    assert captured.err == "Can't update the fingerprint cache.\n"
 
 
 def _store(path: Path) -> None:

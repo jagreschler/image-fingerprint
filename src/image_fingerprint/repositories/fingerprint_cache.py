@@ -138,9 +138,9 @@ class FingerprintCache:
         if connection is None:
             raise sqlite3.OperationalError("fingerprint cache is not open")
         prefix = folder + "/"
-        deleted = connection.execute(
+        cursor = connection.execute(
             "DELETE FROM fingerprints WHERE path = ? OR substr(path, 1, ?) = ?",
             (folder, len(prefix), prefix),
         )
         connection.commit()
-        return deleted.rowcount
+        return cursor.rowcount
