@@ -2,6 +2,14 @@
 
 `image-fingerprint` builds a perceptual hash for photos and uses it to compare and group them.
 
+## Install or update
+
+pipx installs the `image-fingerprint` command in its own isolated environment. Running the same command again after a merge updates it to the latest develop.
+
+```bash
+pipx install --force "git+https://github.com/jagreschler/image-fingerprint.git@develop"
+```
+
 ## Sort a folder
 
 Sort similar JPEGs in one step:
