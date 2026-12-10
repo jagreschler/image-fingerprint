@@ -3,10 +3,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TextIO
 
-from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.commands.compute_phash import ComputePhash
 from image_fingerprint.commands.remember_phash import RememberPhash
 from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
+from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 from image_fingerprint.value_objects.remembered_phash import RememberedPhash
 
