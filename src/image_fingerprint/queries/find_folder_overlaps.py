@@ -5,16 +5,16 @@ from image_fingerprint.indexes.phash_index import PhashIndex
 from image_fingerprint.queries.match_cached_hashes import MatchCachedHashes
 from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 from image_fingerprint.value_objects.cached_fingerprint import CachedFingerprint
-from image_fingerprint.value_objects.folder_overlap import FolderOverlap
+from image_fingerprint.value_objects.duplicate_pair import DuplicatePair
 from image_fingerprint.value_objects.indexed_photo import IndexedPhoto
 
 
 class FindFolderOverlaps:
-    def call(self, *, threshold: int) -> tuple[FolderOverlap, ...]:
+    def call(self, *, threshold: int) -> tuple[DuplicatePair, ...]:
         photos = self._present()
         index = PhashIndex(threshold=threshold)
         matcher = MatchCachedHashes()
-        counts: dict[tuple[str, str], int] = {}
+        found: list[DuplicatePair] = []
         for position, photo in enumerate(photos):
             for other_index in index.candidates(phash=photo.bits):
                 other = photos[other_index]
@@ -31,10 +31,9 @@ class FindFolderOverlaps:
                 )
                 if not matched:
                     continue
-                pair = self._pair(left=other.folder, right=photo.folder)
-                counts[pair] = counts.get(pair, 0) + 1
+                found.append(self._pair(left=other, right=photo, distance=distance))
             index.add(index=position, phash=photo.bits)
-        return self._ranked(counts)
+        return tuple(found)
 
     def _present(self) -> tuple[IndexedPhoto, ...]:
         kept = []
@@ -61,15 +60,23 @@ class FindFolderOverlaps:
         except ValueError:
             return None
 
-    def _pair(self, *, left: str, right: str) -> tuple[str, str]:
-        if left <= right:
-            return (left, right)
-        return (right, left)
-
-    def _ranked(self, counts: dict[tuple[str, str], int]) -> tuple[FolderOverlap, ...]:
-        ranked = []
-        for pair, count in counts.items():
-            overlap = FolderOverlap(left=pair[0], right=pair[1], count=count)
-            ranked.append(overlap)
-        ranked.sort(key=lambda item: (-item.count, item.left, item.right))
-        return tuple(ranked)
+    def _pair(
+        self,
+        *,
+        left: IndexedPhoto,
+        right: IndexedPhoto,
+        distance: int,
+    ) -> DuplicatePair:
+        if left.folder <= right.folder:
+            first = left
+            second = right
+        else:
+            first = right
+            second = left
+        return DuplicatePair(
+            left_path=first.photo.path,
+            right_path=second.photo.path,
+            left_folder=first.folder,
+            right_folder=second.folder,
+            distance=distance,
+        )

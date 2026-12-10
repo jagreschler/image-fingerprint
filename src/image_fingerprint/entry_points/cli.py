@@ -1,10 +1,14 @@
 import argparse
 from importlib.metadata import version
 
+from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.entry_points.apply_renames_subcommand import (
     apply_renames_subcommand,
 )
 from image_fingerprint.entry_points.compare_subcommand import compare_subcommand
+from image_fingerprint.entry_points.duplicate_report_subcommand import (
+    duplicate_report_subcommand,
+)
 from image_fingerprint.entry_points.fingerprint_subcommand import (
     fingerprint_subcommand,
 )
@@ -52,6 +56,15 @@ def _main() -> None:
         return
     if arguments.command == "overlaps":
         overlaps_subcommand(threshold=arguments.threshold)
+        return
+    if arguments.command == "duplicate-report":
+        namer = BuildTimestampedPath()
+        output = namer.call(
+            kind="duplicate-report",
+            given=arguments.output,
+            suffix=".html",
+        )
+        duplicate_report_subcommand(threshold=arguments.threshold, output=output)
         return
     if arguments.command == "rename-plan":
         rename_plan_subcommand(
