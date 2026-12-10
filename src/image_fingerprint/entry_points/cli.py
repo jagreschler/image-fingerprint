@@ -18,9 +18,17 @@ from image_fingerprint.entry_points.sort_subcommand import sort_subcommand
 from image_fingerprint.entry_points.undo_renames_subcommand import (
     undo_renames_subcommand,
 )
+from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 
 
 def main() -> None:
+    try:
+        _main()
+    finally:
+        FingerprintCache.close_current()
+
+
+def _main() -> None:
     package_version = version("image-fingerprint")
     parser = build_parser(package_version=package_version)
     arguments = parser.parse_args()

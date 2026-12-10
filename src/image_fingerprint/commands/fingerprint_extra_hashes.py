@@ -3,6 +3,8 @@ from pathlib import Path
 import imagehash
 from PIL import Image, ImageFile, UnidentifiedImageError
 
+from image_fingerprint.commands.remember_extra_hashes import RememberExtraHashes
+
 
 class FingerprintExtraHashes:
     def __init__(self) -> None:
@@ -12,11 +14,11 @@ class FingerprintExtraHashes:
         saved = self._saved.get(path)
         if saved is not None:
             return saved
-        hashed = self._hash(path)
+        hashed = RememberExtraHashes().call(path=path, compute=self._compute)
         self._saved[path] = hashed
         return hashed
 
-    def _hash(self, path: str) -> tuple[str, str]:
+    def _compute(self, path: str) -> tuple[str, str]:
         image_path = Path(path)
         if not image_path.is_file():
             raise FileNotFoundError(path)
