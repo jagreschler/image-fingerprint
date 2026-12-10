@@ -43,6 +43,21 @@ def save_truncated_jpeg(path: Path) -> Path:
     return path
 
 
+def save_cropped_resize(
+    source: Path,
+    destination: Path,
+    *,
+    margin_x: int = 0,
+    margin_y: int = 0,
+) -> Path:
+    with Image.open(source) as image:
+        width, height = image.size
+        box = (margin_x, margin_y, width - margin_x, height - margin_y)
+        cropped = image.crop(box).resize((width, height))
+        cropped.save(destination)
+    return destination
+
+
 def save_resized_copy(source: Path, destination: Path, *, size: int) -> Path:
     with Image.open(source) as image:
         resized = image.resize((size, size))
