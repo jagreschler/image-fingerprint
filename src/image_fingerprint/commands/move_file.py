@@ -22,11 +22,15 @@ class MoveFile:
             if destination.exists():
                 raise FileExistsError("File exists")
             temporary.rename(destination)
-        except Exception:
+        except BaseException:
             if temporary.exists():
                 temporary.unlink()
             raise
-        source.unlink()
+        try:
+            source.unlink()
+        except BaseException:
+            destination.unlink()
+            raise
 
     def _temporary(self, destination: Path) -> Path:
         number = 1
