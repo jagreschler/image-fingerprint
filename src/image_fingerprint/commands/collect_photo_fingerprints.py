@@ -21,7 +21,11 @@ class CollectPhotoFingerprints:
         clock: Callable[[], float] | None = None,
     ) -> tuple[PhotoFingerprint, ...]:
         output = sys.stderr if stream is None else stream
-        progress = FingerprintProgress(stream=output, clock=clock)
+        progress = FingerprintProgress(
+            label="Fingerprinting",
+            stream=output,
+            clock=clock,
+        )
         hasher = ComputePhash()
         root = Path(folder)
         photos = []

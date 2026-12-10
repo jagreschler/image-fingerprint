@@ -1,5 +1,7 @@
 import sys
+from collections.abc import Callable
 from datetime import datetime
+from typing import TextIO
 
 from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.collect_jpeg_paths import CollectJpegPaths
@@ -7,8 +9,8 @@ from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
 from image_fingerprint.commands.find_common_parent import FindCommonParent
-from image_fingerprint.commands.find_missing_end_marker import FindMissingEndMarker
 from image_fingerprint.commands.group_photos import GroupPhotos
+from image_fingerprint.commands.verify_file_integrity import VerifyFileIntegrity
 from image_fingerprint.commands.write_groups_csv import WriteGroupsCsv
 from image_fingerprint.commands.write_needs_repair import WriteNeedsRepair
 
@@ -19,6 +21,8 @@ def group_subcommand(
     threshold: int,
     output: str | None = None,
     now: datetime | None = None,
+    stream: TextIO | None = None,
+    clock: Callable[[], float] | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
     moment = now or datetime.now()
@@ -46,7 +50,13 @@ def group_subcommand(
     group_word = "group" if group_count == 1 else "groups"
     print(f"{len(rows)} {photo_word} in {group_count} {group_word} -> {output_path}")
     photo_paths = tuple(photo.path for photo in photos)
-    _report_needs_repair(folder=base, paths=photo_paths, now=moment)
+    _report_needs_repair(
+        folder=base,
+        paths=photo_paths,
+        now=moment,
+        stream=stream,
+        clock=clock,
+    )
 
 
 def _report_needs_repair(
@@ -54,9 +64,11 @@ def _report_needs_repair(
     folder: str,
     paths: tuple[str, ...],
     now: datetime,
+    stream: TextIO | None,
+    clock: Callable[[], float] | None,
 ) -> None:
-    finder = FindMissingEndMarker()
-    missing = finder.call(folder=folder, paths=paths)
+    checker = VerifyFileIntegrity()
+    missing = checker.call(folder=folder, paths=paths, stream=stream, clock=clock)
     if len(missing) == 0:
         return
     namer = BuildTimestampedPath()
