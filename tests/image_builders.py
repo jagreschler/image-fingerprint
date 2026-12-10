@@ -36,6 +36,13 @@ def save_flat_with_stripe(path: Path, *, size: int = 64) -> Path:
     return path
 
 
+def save_truncated_jpeg(path: Path) -> Path:
+    Image.new("RGB", (32, 32), (20, 40, 60)).save(path, format="JPEG")
+    whole = path.read_bytes()
+    path.write_bytes(whole[:-8])
+    return path
+
+
 def save_resized_copy(source: Path, destination: Path, *, size: int) -> Path:
     with Image.open(source) as image:
         resized = image.resize((size, size))

@@ -13,6 +13,7 @@ from image_fingerprint.entry_points.register_subcommands import register_subcomm
 from image_fingerprint.entry_points.rename_plan_subcommand import (
     rename_plan_subcommand,
 )
+from image_fingerprint.entry_points.repair_subcommand import repair_subcommand
 from image_fingerprint.entry_points.sort_subcommand import sort_subcommand
 from image_fingerprint.entry_points.undo_renames_subcommand import (
     undo_renames_subcommand,
@@ -61,6 +62,12 @@ def main() -> None:
             folders=tuple(arguments.folders),
             threshold=arguments.threshold,
             move_to=arguments.move_to,
+        )
+        return
+    if arguments.command == "repair":
+        repair_subcommand(
+            repair_csv=arguments.repair_csv,
+            folder=arguments.folder,
         )
         return
     if arguments.command == "undo-renames":

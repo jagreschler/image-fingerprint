@@ -111,6 +111,19 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
+    repair_parser = subcommands.add_parser(
+        "repair",
+        help="Append a missing JPEG end marker to files listed in a CSV.",
+    )
+    repair_parser.add_argument(
+        "repair_csv",
+        metavar="REPAIR_CSV",
+        help="CSV of photos that do not end with the JPEG end marker.",
+    )
+    repair_parser.add_argument(
+        "--folder",
+        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
+    )
     undo_parser = subcommands.add_parser(
         "undo-renames",
         help="Reverse renames recorded in an undo CSV.",
