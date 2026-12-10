@@ -6,7 +6,7 @@ import imagehash
 import pytest
 from PIL import Image
 
-from image_fingerprint.commands.fingerprint_cache import FingerprintCache
+from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 from image_fingerprint.commands.fingerprint_extra_hashes import FingerprintExtraHashes
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
 from image_fingerprint.commands.move_file import MoveFile
@@ -72,6 +72,20 @@ def test_a_corrupt_cache_is_rebuilt(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert len(first) == 16
     assert second == first
     assert calls[0] == 1
+
+
+def test_a_full_batch_is_visible_before_the_cache_closes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("image_fingerprint.repositories.fingerprint_cache.COMMIT_EVERY", 2)
+    first = save_checkerboard(tmp_path / "a.jpg", size=32)
+    second = save_checkerboard(tmp_path / "b.jpg", size=16)
+    cache_path = os.environ["IMAGE_FINGERPRINT_CACHE"]
+    FingerprintImage().call(path=str(first))
+    assert _stored_rows(cache_path) == 0
+    FingerprintImage().call(path=str(second))
+    assert _stored_rows(cache_path) == 2
 
 
 def test_rows_are_committed_when_the_cache_closes(tmp_path: Path) -> None:

@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-import atexit
 import sqlite3
 from pathlib import Path
 
 from image_fingerprint.commands.open_fingerprint_cache import OpenFingerprintCache
 from image_fingerprint.commands.resolve_cache_path import ResolveCachePath
 from image_fingerprint.value_objects.cached_hashes import CachedHashes
+
+COMMIT_EVERY = 500
 
 _UPSERT = """
 INSERT INTO fingerprints (path, size, mtime_ns, phash, dhash, ahash)
@@ -22,17 +23,14 @@ ON CONFLICT(path) DO UPDATE SET
 
 class FingerprintCache:
     _current: FingerprintCache | None = None
-    _registered = False
 
     def __init__(self, *, connection: sqlite3.Connection | None, path: Path) -> None:
         self._connection = connection
         self._path = path
+        self._pending = 0
 
     @classmethod
     def current(cls) -> FingerprintCache:
-        if not cls._registered:
-            atexit.register(cls.close_current)
-            cls._registered = True
         path = ResolveCachePath().call()
         held = cls._current
         if held is not None and held._path == path and held._connection is not None:
@@ -55,6 +53,7 @@ class FingerprintCache:
         if connection is None:
             return
         self._connection = None
+        self._pending = 0
         try:
             connection.commit()
             connection.close()
@@ -90,18 +89,18 @@ class FingerprintCache:
         if connection is None:
             return
         try:
-            kept_phash, kept_dhash, kept_ahash = self._merged(
-                path=path,
-                size=size,
-                mtime_ns=mtime_ns,
-                phash=phash,
-                dhash=dhash,
-                ahash=ahash,
-            )
+            cached = self.read(path=path, size=size, mtime_ns=mtime_ns)
+            kept_phash = phash if cached is None or phash is not None else cached.phash
+            kept_dhash = dhash if cached is None or dhash is not None else cached.dhash
+            kept_ahash = ahash if cached is None or ahash is not None else cached.ahash
             connection.execute(
                 _UPSERT,
                 (path, size, mtime_ns, kept_phash, kept_dhash, kept_ahash),
             )
+            self._pending += 1
+            if self._pending >= COMMIT_EVERY:
+                connection.commit()
+                self._pending = 0
         except sqlite3.Error:
             return
 
@@ -119,27 +118,3 @@ class FingerprintCache:
             )
         except sqlite3.Error:
             return
-
-    def _merged(
-        self,
-        *,
-        path: str,
-        size: int,
-        mtime_ns: int,
-        phash: str | None,
-        dhash: str | None,
-        ahash: str | None,
-    ) -> tuple[str | None, str | None, str | None]:
-        connection = self._connection
-        if connection is None:
-            return (phash, dhash, ahash)
-        row = connection.execute(
-            "SELECT size, mtime_ns, phash, dhash, ahash FROM fingerprints WHERE path = ?",
-            (path,),
-        ).fetchone()
-        if row is None or row[0] != size or row[1] != mtime_ns:
-            return (phash, dhash, ahash)
-        kept_phash = phash if phash is not None else row[2]
-        kept_dhash = dhash if dhash is not None else row[3]
-        kept_ahash = ahash if ahash is not None else row[4]
-        return (kept_phash, kept_dhash, kept_ahash)

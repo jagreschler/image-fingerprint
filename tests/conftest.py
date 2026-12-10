@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from image_fingerprint.commands.fingerprint_cache import FingerprintCache
+from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 
 
 @pytest.fixture(autouse=True)

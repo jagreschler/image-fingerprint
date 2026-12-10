@@ -3,12 +3,12 @@ from pathlib import Path
 import imagehash
 from PIL import Image, ImageFile, UnidentifiedImageError
 
-from image_fingerprint.commands.remember_hashes import RememberHashes
+from image_fingerprint.commands.remember_phash import RememberPhash
 
 
 class FingerprintImage:
     def call(self, *, path: str) -> str:
-        return RememberHashes().phash(path=path, compute=self._compute)
+        return RememberPhash().call(path=path, compute=self._compute)
 
     def _compute(self, path: str) -> str:
         image_path = Path(path)

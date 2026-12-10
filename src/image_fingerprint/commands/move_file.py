@@ -2,7 +2,7 @@ import errno
 import shutil
 from pathlib import Path
 
-from image_fingerprint.commands.fingerprint_cache import FingerprintCache
+from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 
 
 class MoveFile:

@@ -3,7 +3,7 @@ from pathlib import Path
 import imagehash
 from PIL import Image, ImageFile, UnidentifiedImageError
 
-from image_fingerprint.commands.remember_hashes import RememberHashes
+from image_fingerprint.commands.remember_extra_hashes import RememberExtraHashes
 
 
 class FingerprintExtraHashes:
@@ -14,7 +14,7 @@ class FingerprintExtraHashes:
         saved = self._saved.get(path)
         if saved is not None:
             return saved
-        hashed = RememberHashes().extra(path=path, compute=self._compute)
+        hashed = RememberExtraHashes().call(path=path, compute=self._compute)
         self._saved[path] = hashed
         return hashed
 
