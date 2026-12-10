@@ -1,7 +1,6 @@
 import argparse
 from importlib.metadata import version
 
-from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 from image_fingerprint.entry_points.apply_renames_subcommand import (
     apply_renames_subcommand,
 )
@@ -19,6 +18,7 @@ from image_fingerprint.entry_points.sort_subcommand import sort_subcommand
 from image_fingerprint.entry_points.undo_renames_subcommand import (
     undo_renames_subcommand,
 )
+from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 
 
 def main() -> None:

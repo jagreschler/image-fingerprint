@@ -6,14 +6,14 @@ from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 
 class RememberPhash:
     def call(self, *, path: str, compute: Callable[[str], str]) -> str:
-        resolved, size, mtime_ns, cached = LookupCachedPhoto().call(path=path)
-        if cached is not None and cached.phash is not None:
-            return cached.phash
+        found = LookupCachedPhoto().call(path=path)
+        if found.hashes is not None and found.hashes.phash is not None:
+            return found.hashes.phash
         fingerprint = compute(path)
         FingerprintCache.current().store(
-            path=resolved,
-            size=size,
-            mtime_ns=mtime_ns,
+            path=found.path,
+            size=found.size,
+            mtime_ns=found.mtime_ns,
             phash=fingerprint,
         )
         return fingerprint

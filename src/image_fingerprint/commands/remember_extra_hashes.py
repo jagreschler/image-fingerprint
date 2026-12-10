@@ -11,14 +11,15 @@ class RememberExtraHashes:
         path: str,
         compute: Callable[[str], tuple[str, str]],
     ) -> tuple[str, str]:
-        resolved, size, mtime_ns, cached = LookupCachedPhoto().call(path=path)
-        if cached is not None and cached.dhash is not None and cached.ahash is not None:
-            return (cached.dhash, cached.ahash)
+        found = LookupCachedPhoto().call(path=path)
+        hashes = found.hashes
+        if hashes is not None and hashes.dhash is not None and hashes.ahash is not None:
+            return (hashes.dhash, hashes.ahash)
         difference, average = compute(path)
         FingerprintCache.current().store(
-            path=resolved,
-            size=size,
-            mtime_ns=mtime_ns,
+            path=found.path,
+            size=found.size,
+            mtime_ns=found.mtime_ns,
             dhash=difference,
             ahash=average,
         )
