@@ -125,7 +125,7 @@ def _count_phash(monkeypatch: pytest.MonkeyPatch) -> list[int]:
         calls[0] += 1
         return real(image, *args, **kwargs)
 
-    monkeypatch.setattr("image_fingerprint.commands.fingerprint_image.imagehash.phash", counting)
+    monkeypatch.setattr("image_fingerprint.commands.compute_phash.imagehash.phash", counting)
     return calls
 
 

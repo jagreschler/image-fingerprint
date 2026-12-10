@@ -1,8 +1,14 @@
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import TextIO
 
-from image_fingerprint.commands.fingerprint_image import FingerprintImage
+from image_fingerprint.commands.compute_phash import ComputePhash
+from image_fingerprint.commands.remember_phash import RememberPhash
+from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
+from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
+from image_fingerprint.value_objects.remembered_phash import RememberedPhash
 
 
 class CollectPhotoFingerprints:
@@ -11,17 +17,33 @@ class CollectPhotoFingerprints:
         *,
         folder: str,
         paths: tuple[str, ...],
+        stream: TextIO | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> tuple[PhotoFingerprint, ...]:
-        command = FingerprintImage()
+        output = sys.stderr if stream is None else stream
+        progress = FingerprintProgress(stream=output, clock=clock)
+        hasher = ComputePhash()
         root = Path(folder)
         photos = []
-        for relative in paths:
-            image_path = root / relative
-            try:
-                fingerprint = command.call(path=str(image_path))
-            except (ValueError, FileNotFoundError):
-                print(f"Skipping, not an image: {relative}", file=sys.stderr)
+        cached = 0
+        total = len(paths)
+        for index, relative in enumerate(paths, start=1):
+            remembered = self._one(path=str(root / relative), compute=hasher.call)
+            if remembered is None:
+                progress.clear()
+                print(f"Skipping, not an image: {relative}", file=output)
+                progress.redraw(done=index, total=total, cached=cached)
                 continue
-            photo = PhotoFingerprint(path=relative, fingerprint=fingerprint)
+            if remembered.from_cache:
+                cached += 1
+            progress.draw(done=index, total=total, cached=cached)
+            photo = PhotoFingerprint(path=relative, fingerprint=remembered.fingerprint)
             photos.append(photo)
+        progress.finish(done=total, total=total, cached=cached)
         return tuple(photos)
+
+    def _one(self, *, path: str, compute: ComputeHash) -> RememberedPhash | None:
+        try:
+            return RememberPhash().call(path=path, compute=compute)
+        except (ValueError, FileNotFoundError):
+            return None
