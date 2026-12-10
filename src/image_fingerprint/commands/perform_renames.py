@@ -2,6 +2,7 @@ import csv
 import os
 from pathlib import Path
 
+from image_fingerprint.commands.move_file import MoveFile
 from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.value_objects.file_rename import FileRename
 
@@ -109,11 +110,11 @@ class PerformRenames:
     def _move(self, *, folder: str, source: str, destination: str) -> None:
         source_path = Path(folder) / source
         destination_path = Path(folder) / destination
-        if destination_path.exists():
-            self._failed(source=source, destination=destination, reason="File exists")
-        destination_path.parent.mkdir(parents=True, exist_ok=True)
+        mover = MoveFile()
         try:
-            source_path.rename(destination_path)
+            mover.call(source=source_path, destination=destination_path)
+        except FileExistsError:
+            self._failed(source=source, destination=destination, reason="File exists")
         except OSError as error:
             reason = str(error).strip() or error.__class__.__name__
             self._failed(source=source, destination=destination, reason=reason)

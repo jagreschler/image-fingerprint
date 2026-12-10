@@ -1,0 +1,37 @@
+import errno
+import shutil
+from pathlib import Path
+
+
+class MoveFile:
+    def call(self, *, source: Path, destination: Path) -> None:
+        if destination.exists():
+            raise FileExistsError("File exists")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            source.rename(destination)
+        except OSError as error:
+            if error.errno != errno.EXDEV:
+                raise
+            self._copy(source=source, destination=destination)
+
+    def _copy(self, *, source: Path, destination: Path) -> None:
+        temporary = self._temporary(destination)
+        try:
+            shutil.copy2(source, temporary)
+            if destination.exists():
+                raise FileExistsError("File exists")
+            temporary.rename(destination)
+        except Exception:
+            if temporary.exists():
+                temporary.unlink()
+            raise
+        source.unlink()
+
+    def _temporary(self, destination: Path) -> Path:
+        number = 1
+        while True:
+            candidate = destination.parent / f".move-file-{number}"
+            if not candidate.exists():
+                return candidate
+            number += 1
