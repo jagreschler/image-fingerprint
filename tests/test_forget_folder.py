@@ -36,6 +36,21 @@ def test_a_prefix_does_not_match_a_longer_name_or_an_underscore(
     assert str(outside.resolve()) in remaining
 
 
+def test_photos_in_nested_folders_are_forgotten(
+    tmp_path: Path,
+    fingerprint_cache: Path,
+) -> None:
+    top = tmp_path / "memes" / "a.jpg"
+    nested = tmp_path / "memes" / "2019" / "funny" / "b.jpg"
+    _store(top)
+    _store(nested)
+    forgotten = ForgetFolder().call(path=str(tmp_path / "memes"))
+    assert forgotten.count == 2
+    remaining = _saved_paths(fingerprint_cache)
+    assert str(top.resolve()) not in remaining
+    assert str(nested.resolve()) not in remaining
+
+
 def test_a_relative_path_and_a_home_path_resolve(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
