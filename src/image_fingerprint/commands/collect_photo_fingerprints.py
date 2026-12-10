@@ -5,7 +5,7 @@ from typing import TextIO
 
 from image_fingerprint.commands.compute_phash import ComputePhash
 from image_fingerprint.commands.remember_phash import RememberPhash
-from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
+from image_fingerprint.presenters.count_progress import CountProgress
 from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 from image_fingerprint.value_objects.remembered_phash import RememberedPhash
@@ -21,7 +21,7 @@ class CollectPhotoFingerprints:
         clock: Callable[[], float] | None = None,
     ) -> tuple[PhotoFingerprint, ...]:
         output = sys.stderr if stream is None else stream
-        progress = FingerprintProgress(
+        progress = CountProgress(
             label="Fingerprinting",
             stream=output,
             clock=clock,

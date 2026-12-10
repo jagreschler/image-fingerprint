@@ -6,7 +6,7 @@ INTERVAL = 0.1
 _CLEAR = "\r\x1b[2K"
 
 
-class FingerprintProgress:
+class CountProgress:
     def __init__(
         self,
         *,
@@ -19,7 +19,7 @@ class FingerprintProgress:
         self._clock = time.monotonic if clock is None else clock
         self._drawn_at: float | None = None
 
-    def draw(self, *, done: int, total: int, cached: int | None = None) -> None:
+    def draw(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible():
             return
         now = self._clock()
@@ -33,12 +33,12 @@ class FingerprintProgress:
         self._stream.write(_CLEAR)
         self._stream.flush()
 
-    def redraw(self, *, done: int, total: int, cached: int | None = None) -> None:
+    def redraw(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible():
             return
         self._paint(done=done, total=total, cached=cached, finished=False, now=self._clock())
 
-    def finish(self, *, done: int, total: int, cached: int | None = None) -> None:
+    def finish(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible() or total == 0:
             return
         self._paint(done=done, total=total, cached=cached, finished=True, now=self._clock())

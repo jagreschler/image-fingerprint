@@ -1,28 +1,19 @@
-from io import StringIO
 from pathlib import Path
 
 from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
-from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
+from image_fingerprint.presenters.count_progress import CountProgress
 from tests.image_builders import save_checkerboard
-
-
-class _Stream(StringIO):
-    def __init__(self, *, tty: bool) -> None:
-        super().__init__()
-        self._tty = tty
-
-    def isatty(self) -> bool:
-        return self._tty
+from tests.tty_stream import TtyStream
 
 
 def test_a_tty_shows_the_final_count_and_cache_hits(tmp_path: Path) -> None:
     cached = save_checkerboard(tmp_path / "cached.jpg", size=32)
     save_checkerboard(tmp_path / "fresh.jpg", size=16)
     FingerprintImage().call(path=str(cached))
-    stream = _Stream(tty=True)
+    stream = TtyStream(tty=True)
     CollectPhotoFingerprints().call(
         folder=str(tmp_path),
         paths=("cached.jpg", "fresh.jpg"),
@@ -34,7 +25,7 @@ def test_a_tty_shows_the_final_count_and_cache_hits(tmp_path: Path) -> None:
 
 def test_a_non_tty_stream_stays_empty(tmp_path: Path) -> None:
     save_checkerboard(tmp_path / "a.jpg", size=32)
-    stream = _Stream(tty=False)
+    stream = TtyStream(tty=False)
     CollectPhotoFingerprints().call(
         folder=str(tmp_path),
         paths=("a.jpg",),
@@ -47,7 +38,7 @@ def test_a_non_tty_stream_stays_empty(tmp_path: Path) -> None:
 def test_a_skip_message_is_on_its_own_line(tmp_path: Path) -> None:
     save_checkerboard(tmp_path / "good.jpg", size=32)
     (tmp_path / "notes.jpg").write_text("not a picture", encoding="utf-8")
-    stream = _Stream(tty=True)
+    stream = TtyStream(tty=True)
     photos = CollectPhotoFingerprints().call(
         folder=str(tmp_path),
         paths=("good.jpg", "notes.jpg"),
@@ -63,7 +54,7 @@ def test_a_skip_message_is_on_its_own_line(tmp_path: Path) -> None:
 
 
 def test_an_empty_list_prints_nothing(tmp_path: Path) -> None:
-    stream = _Stream(tty=True)
+    stream = TtyStream(tty=True)
     photos = CollectPhotoFingerprints().call(
         folder=str(tmp_path),
         paths=(),
@@ -75,8 +66,8 @@ def test_an_empty_list_prints_nothing(tmp_path: Path) -> None:
 
 
 def test_redraws_wait_until_the_interval_except_the_last_item() -> None:
-    stream = _Stream(tty=True)
-    progress = FingerprintProgress(
+    stream = TtyStream(tty=True)
+    progress = CountProgress(
         label="Fingerprinting",
         stream=stream,
         clock=lambda: 0.0,
@@ -92,8 +83,8 @@ def test_redraws_wait_until_the_interval_except_the_last_item() -> None:
 
 
 def test_counts_use_thousands_separators() -> None:
-    stream = _Stream(tty=True)
-    progress = FingerprintProgress(
+    stream = TtyStream(tty=True)
+    progress = CountProgress(
         label="Fingerprinting",
         stream=stream,
         clock=lambda: 0.0,

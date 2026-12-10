@@ -1,9 +1,10 @@
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import TextIO
 
-from image_fingerprint.commands.find_missing_end_marker import FindMissingEndMarker
-from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
+from image_fingerprint.presenters.count_progress import CountProgress
+from image_fingerprint.queries.has_end_marker import HasEndMarker
 
 
 class VerifyFileIntegrity:
@@ -16,18 +17,19 @@ class VerifyFileIntegrity:
         clock: Callable[[], float] | None = None,
     ) -> tuple[str, ...]:
         output = sys.stderr if stream is None else stream
-        progress = FingerprintProgress(
+        progress = CountProgress(
             label="Verifying file integrity",
             stream=output,
             clock=clock,
         )
-        checker = FindMissingEndMarker()
+        checker = HasEndMarker()
+        root = Path(folder)
         missing: list[str] = []
         total = len(paths)
         for index, relative in enumerate(paths, start=1):
-            found = checker.call(folder=folder, paths=(relative,))
-            if len(found) == 1:
+            has_marker = checker.call(path=root / relative)
+            if not has_marker:
                 missing.append(relative)
-            progress.draw(done=index, total=total)
-        progress.finish(done=total, total=total)
+            progress.draw(done=index, total=total, cached=None)
+        progress.finish(done=total, total=total, cached=None)
         return tuple(missing)

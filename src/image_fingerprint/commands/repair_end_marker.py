@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-from image_fingerprint.commands.find_missing_end_marker import END_MARKER, FindMissingEndMarker
+from image_fingerprint.commands.find_missing_end_marker import FindMissingEndMarker
+from image_fingerprint.queries.has_end_marker import END_MARKER
 
 
 class RepairEndMarker:

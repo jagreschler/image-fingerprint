@@ -10,9 +10,9 @@ from image_fingerprint.commands.collect_photo_fingerprints import (
 )
 from image_fingerprint.commands.find_common_parent import FindCommonParent
 from image_fingerprint.commands.group_photos import GroupPhotos
-from image_fingerprint.commands.verify_file_integrity import VerifyFileIntegrity
 from image_fingerprint.commands.write_groups_csv import WriteGroupsCsv
 from image_fingerprint.commands.write_needs_repair import WriteNeedsRepair
+from image_fingerprint.queries.verify_file_integrity import VerifyFileIntegrity
 
 
 def group_subcommand(
