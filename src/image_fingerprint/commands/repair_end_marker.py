@@ -1,8 +1,7 @@
+import os
 from pathlib import Path
 
-from image_fingerprint.commands.find_missing_end_marker import FindMissingEndMarker
-
-_END_MARKER = b"\xff\xd9"
+from image_fingerprint.commands.find_missing_end_marker import END_MARKER, FindMissingEndMarker
 
 
 class RepairEndMarker:
@@ -26,7 +25,9 @@ class RepairEndMarker:
             if len(needs) == 0:
                 already_fine += 1
                 continue
+            recorded = full.stat()
             with full.open("ab") as handle:
-                handle.write(_END_MARKER)
+                handle.write(END_MARKER)
+            os.utime(full, ns=(recorded.st_atime_ns, recorded.st_mtime_ns))
             repaired += 1
         return repaired, already_fine, tuple(missing)

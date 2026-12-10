@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-_END_MARKER = b"\xff\xd9"
+END_MARKER = b"\xff\xd9"
 
 
 class FindMissingEndMarker:
@@ -20,6 +20,6 @@ class FindMissingEndMarker:
                 if handle.tell() < 2:
                     return True
                 handle.seek(-2, os.SEEK_END)
-                return handle.read(2) != _END_MARKER
+                return handle.read(2) != END_MARKER
         except OSError:
             return False

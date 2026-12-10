@@ -1,4 +1,5 @@
 import csv
+import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -55,6 +56,18 @@ def test_repair_appends_the_end_marker_and_a_rerun_changes_nothing(tmp_path: Pat
     assert "Repaired 0 files, 2 already fine" in again.stdout
     assert short.read_bytes() == repaired
     assert whole.read_bytes() == whole_before
+
+
+def test_a_repaired_file_keeps_its_modified_time(tmp_path: Path) -> None:
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    short = save_truncated_jpeg(folder / "short.jpg")
+    stamp = 1_700_000_000_000_000_000
+    os.utime(short, ns=(stamp, stamp))
+    csv_path = _write_repair_csv(tmp_path / "needs-repair.csv", folder, ("short.jpg",))
+    completed = _repair(csv_path)
+    assert completed.returncode == 0, completed.stderr
+    assert short.stat().st_mtime_ns == stamp
 
 
 def test_a_missing_file_is_skipped(tmp_path: Path) -> None:

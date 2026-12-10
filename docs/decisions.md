@@ -134,4 +134,4 @@ A JPEG is supposed to end with the two bytes `FF D9`. Some files are missing the
 
 `sort` and `group` write `needs-repair-<timestamp>.csv` when a photo that was fingerprinted does not end that way, using the same timestamp as the groups file. A file skipped as not an image is not listed. The paths are relative to the same folder the groups CSV stores, and that folder is saved in the file the same way. The command prints how many files need repair and the `repair` command to run. When every JPEG already ends correctly, it prints nothing extra and writes no repair file.
 
-`repair` appends `FF D9` to each listed file that does not already end with it. A file that already ends correctly is left unchanged, so running the command again changes nothing. A missing file is reported on one line and skipped.
+`repair` appends `FF D9` to each listed file that does not already end with it. A file that already ends correctly is left unchanged, so running the command again changes nothing. The original modified time is restored after the append, because an edited name is taken from that time. A missing file is reported on one line and skipped.
