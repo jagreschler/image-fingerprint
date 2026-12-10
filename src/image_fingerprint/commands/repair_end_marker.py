@@ -1,7 +1,10 @@
 import os
 from pathlib import Path
 
-from image_fingerprint.commands.find_missing_end_marker import END_MARKER, FindMissingEndMarker
+from image_fingerprint.queries.needs_end_marker_repair import (
+    END_MARKER,
+    NeedsEndMarkerRepair,
+)
 
 
 class RepairEndMarker:
@@ -11,7 +14,7 @@ class RepairEndMarker:
         folder: str,
         paths: tuple[str, ...],
     ) -> tuple[int, int, tuple[str, ...]]:
-        checker = FindMissingEndMarker()
+        checker = NeedsEndMarkerRepair()
         root = Path(folder)
         repaired = 0
         already_fine = 0
@@ -21,8 +24,8 @@ class RepairEndMarker:
             if not full.is_file():
                 missing.append(relative)
                 continue
-            needs = checker.call(folder=folder, paths=(relative,))
-            if len(needs) == 0:
+            needs_repair = checker.call(path=full)
+            if not needs_repair:
                 already_fine += 1
                 continue
             recorded = full.stat()

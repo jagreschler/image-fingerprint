@@ -4,16 +4,8 @@ from pathlib import Path
 END_MARKER = b"\xff\xd9"
 
 
-class FindMissingEndMarker:
-    def call(self, *, folder: str, paths: tuple[str, ...]) -> tuple[str, ...]:
-        root = Path(folder)
-        missing: list[str] = []
-        for relative in paths:
-            if self._missing(root / relative):
-                missing.append(relative)
-        return tuple(missing)
-
-    def _missing(self, path: Path) -> bool:
+class NeedsEndMarkerRepair:
+    def call(self, *, path: Path) -> bool:
         try:
             with path.open("rb") as handle:
                 handle.seek(0, os.SEEK_END)

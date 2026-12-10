@@ -2,6 +2,34 @@
 
 `image-fingerprint` builds a perceptual hash for photos and uses it to compare and group them.
 
+## Install or update
+
+pipx gives each command-line tool its own isolated environment, so no clone is needed. These steps assume [Homebrew](https://brew.sh) is already installed.
+
+1. Install pipx and add its folder to `PATH`. Quit Terminal and open it again so the new `PATH` takes effect.
+
+```bash
+brew install pipx && pipx ensurepath
+```
+
+2. Install the tool.
+
+```bash
+pipx install "git+https://github.com/jagreschler/image-fingerprint.git@develop"
+```
+
+3. Check it works.
+
+```bash
+image-fingerprint --version
+```
+
+4. To update after a merge, run the install again with `--force`.
+
+```bash
+pipx install --force "git+https://github.com/jagreschler/image-fingerprint.git@develop"
+```
+
 ## Sort a folder
 
 Sort similar JPEGs in one step:

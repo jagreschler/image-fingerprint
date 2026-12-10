@@ -6,13 +6,20 @@ INTERVAL = 0.1
 _CLEAR = "\r\x1b[2K"
 
 
-class FingerprintProgress:
-    def __init__(self, *, stream: TextIO, clock: Callable[[], float] | None = None) -> None:
+class CountProgress:
+    def __init__(
+        self,
+        *,
+        label: str,
+        stream: TextIO,
+        clock: Callable[[], float] | None = None,
+    ) -> None:
+        self._label = label
         self._stream = stream
         self._clock = time.monotonic if clock is None else clock
         self._drawn_at: float | None = None
 
-    def draw(self, *, done: int, total: int, cached: int) -> None:
+    def draw(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible():
             return
         now = self._clock()
@@ -26,12 +33,12 @@ class FingerprintProgress:
         self._stream.write(_CLEAR)
         self._stream.flush()
 
-    def redraw(self, *, done: int, total: int, cached: int) -> None:
+    def redraw(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible():
             return
         self._paint(done=done, total=total, cached=cached, finished=False, now=self._clock())
 
-    def finish(self, *, done: int, total: int, cached: int) -> None:
+    def finish(self, *, done: int, total: int, cached: int | None) -> None:
         if not self._visible() or total == 0:
             return
         self._paint(done=done, total=total, cached=cached, finished=True, now=self._clock())
@@ -49,11 +56,13 @@ class FingerprintProgress:
         *,
         done: int,
         total: int,
-        cached: int,
+        cached: int | None,
         finished: bool,
         now: float,
     ) -> None:
-        line = f"\rFingerprinting {done:,} of {total:,} ({cached:,} from cache)"
+        line = f"\r{self._label} {done:,} of {total:,}"
+        if cached is not None:
+            line += f" ({cached:,} from cache)"
         if finished:
             line += "\n"
         self._stream.write(line)
