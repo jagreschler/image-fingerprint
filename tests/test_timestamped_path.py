@@ -40,7 +40,7 @@ def test_group_writes_the_timestamped_name_in_the_working_directory(
     save_resized_copy(checker, folder / "copy.jpg", size=16)
     monkeypatch.chdir(tmp_path)
     group_subcommand(
-        folder=str(folder),
+        folders=(str(folder),),
         output=None,
         threshold=DEFAULT_THRESHOLD,
         now=WHEN,

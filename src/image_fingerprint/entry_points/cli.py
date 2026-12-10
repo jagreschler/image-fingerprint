@@ -35,7 +35,7 @@ def main() -> None:
         return
     if arguments.command == "group":
         group_subcommand(
-            folder=arguments.folder,
+            folders=tuple(arguments.folders),
             output=arguments.output,
             threshold=arguments.threshold,
         )
@@ -58,7 +58,7 @@ def main() -> None:
         return
     if arguments.command == "sort":
         sort_subcommand(
-            folder=arguments.folder,
+            folders=tuple(arguments.folders),
             threshold=arguments.threshold,
             move_to=arguments.move_to,
         )

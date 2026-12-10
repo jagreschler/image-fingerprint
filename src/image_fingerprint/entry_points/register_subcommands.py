@@ -31,9 +31,14 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     group_parser = subcommands.add_parser(
         "group",
-        help="Group similar photos in a folder into a CSV.",
+        help="Group similar photos across one or more folders into a CSV.",
     )
-    group_parser.add_argument("folder", help="Folder of photos to group.")
+    group_parser.add_argument(
+        "folders",
+        nargs="+",
+        metavar="FOLDER",
+        help="Folder of photos to group. Repeat to match photos across folders.",
+    )
     group_parser.add_argument(
         "--output",
         help="CSV file to write. Defaults to groups-<timestamp>.csv.",
@@ -88,9 +93,14 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     )
     sort_parser = subcommands.add_parser(
         "sort",
-        help="Group a folder, plan new names, and rename the photos.",
+        help="Group one or more folders, plan new names, and rename the photos.",
     )
-    sort_parser.add_argument("folder", help="Folder of photos to sort.")
+    sort_parser.add_argument(
+        "folders",
+        nargs="+",
+        metavar="FOLDER",
+        help="Folder of photos to sort. Repeat to match photos across folders.",
+    )
     sort_parser.add_argument(
         "--move-to",
         help="Also move each renamed file into ROOT/<first GUID character>/.",

@@ -13,7 +13,7 @@ from image_fingerprint.entry_points.rename_plan_subcommand import (
 
 def sort_subcommand(
     *,
-    folder: str,
+    folders: tuple[str, ...],
     threshold: int,
     move_to: str | None = None,
     now: datetime | None = None,
@@ -23,7 +23,7 @@ def sort_subcommand(
     plan_path = namer.call(kind="plan", now=now)
     undo_path = namer.call(kind="undo", now=now)
     group_subcommand(
-        folder=folder,
+        folders=folders,
         threshold=threshold,
         output=groups_path,
         now=now,
