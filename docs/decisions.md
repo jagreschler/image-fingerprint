@@ -169,3 +169,9 @@ That line is drawn by `CountProgress`, the same presenter fingerprinting uses. T
 ## 2026-12-10 — A duplicate report is one HTML page
 
 Jason does not want to open CSVs to check which photos match across folders. `duplicate-report` reads the same cache as `overlaps` and writes one HTML file. Each folder pair is a section, most matches first, with the same heading as the overlaps line. Each match is two pictures side by side. The browser opens the original files through a `file://` link. Nothing is copied, decoded, renamed, or moved. The page is written only when there is at least one pair. Otherwise the command prints `No likely duplicates across folders.` and leaves no file. The default name is `duplicate-report-<timestamp>.html` in the current directory. One ranking groups those pairs by folder and sorts them. `overlaps` prints that ranking, and `duplicate-report` renders it in the same order.
+
+## 2026-12-10 — Forget removes cached fingerprints for one folder
+
+Jason scans his folders, then uses `duplicate-report` to decide which ones he still wants in later reports. `forget PATH` deletes the cache rows for that folder and leaves every photo file where it is. The path is expanded (`~`) and resolved to an absolute path, the same way a stored fingerprint path is saved, so `./memes` and `~/x` match even when that folder is already gone.
+
+A row is removed when its path is exactly that folder, or when it continues with `/` after that folder. The check is `substr(path, 1, ?) = ?` with the length and the prefix passed as parameters. `memes` does not match `memes2`. A `_` or `%` in the name stays a literal character. The delete is committed. Running the command again is safe and prints `Nothing cached under <path>.`

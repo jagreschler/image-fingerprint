@@ -132,3 +132,15 @@ class FingerprintCache:
             )
         except sqlite3.Error:
             return
+
+    def forget(self, *, folder: str) -> int:
+        connection = self._connection
+        if connection is None:
+            raise sqlite3.OperationalError("fingerprint cache is not open")
+        prefix = folder + "/"
+        deleted = connection.execute(
+            "DELETE FROM fingerprints WHERE path = ? OR substr(path, 1, ?) = ?",
+            (folder, len(prefix), prefix),
+        )
+        connection.commit()
+        return deleted.rowcount
