@@ -2,7 +2,7 @@ import errno
 import shutil
 from pathlib import Path
 
-from image_fingerprint.commands.move_cached_fingerprint import MoveCachedFingerprint
+from image_fingerprint.commands.fingerprint_cache import FingerprintCache
 
 
 class MoveFile:
@@ -18,7 +18,7 @@ class MoveFile:
             if error.errno != errno.EXDEV:
                 raise
             self._copy(source=source, destination=destination)
-        MoveCachedFingerprint().call(source=source_key, destination=destination_key)
+        FingerprintCache.current().move(source=source_key, destination=destination_key)
 
     def _copy(self, *, source: Path, destination: Path) -> None:
         temporary = self._temporary(destination)

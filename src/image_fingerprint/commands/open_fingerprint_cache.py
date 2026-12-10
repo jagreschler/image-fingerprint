@@ -1,8 +1,6 @@
 import sqlite3
 from pathlib import Path
 
-from image_fingerprint.commands.resolve_cache_path import ResolveCachePath
-
 _CREATE = """
 CREATE TABLE IF NOT EXISTS fingerprints (
     path TEXT PRIMARY KEY,
@@ -17,25 +15,24 @@ _COLUMNS = "SELECT path, size, mtime_ns, phash, dhash, ahash FROM fingerprints L
 
 
 class OpenFingerprintCache:
-    def call(self) -> sqlite3.Connection | None:
-        cache_path = ResolveCachePath().call()
+    def call(self, *, path: Path) -> sqlite3.Connection | None:
         try:
-            cache_path.parent.mkdir(parents=True, exist_ok=True)
-            return self._connect(cache_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            return self._connect(path)
         except (sqlite3.Error, OSError):
-            return self._rebuild(cache_path)
+            return self._rebuild(path)
 
-    def _rebuild(self, cache_path: Path) -> sqlite3.Connection | None:
+    def _rebuild(self, path: Path) -> sqlite3.Connection | None:
         try:
-            if cache_path.is_file():
-                cache_path.unlink()
-            cache_path.parent.mkdir(parents=True, exist_ok=True)
-            return self._connect(cache_path)
+            if path.is_file():
+                path.unlink()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            return self._connect(path)
         except (sqlite3.Error, OSError):
             return None
 
-    def _connect(self, cache_path: Path) -> sqlite3.Connection:
-        connection = sqlite3.connect(cache_path)
+    def _connect(self, path: Path) -> sqlite3.Connection:
+        connection = sqlite3.connect(path, isolation_level="DEFERRED")
         try:
             connection.execute(_CREATE)
             connection.execute(_COLUMNS)

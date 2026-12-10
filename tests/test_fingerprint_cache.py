@@ -1,9 +1,12 @@
 import os
+import sqlite3
 from pathlib import Path
 
 import imagehash
 import pytest
+from PIL import Image
 
+from image_fingerprint.commands.fingerprint_cache import FingerprintCache
 from image_fingerprint.commands.fingerprint_extra_hashes import FingerprintExtraHashes
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
 from image_fingerprint.commands.move_file import MoveFile
@@ -71,6 +74,15 @@ def test_a_corrupt_cache_is_rebuilt(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert calls[0] == 1
 
 
+def test_rows_are_committed_when_the_cache_closes(tmp_path: Path) -> None:
+    photo = save_checkerboard(tmp_path / "a.jpg", size=32)
+    FingerprintImage().call(path=str(photo))
+    cache_path = os.environ["IMAGE_FINGERPRINT_CACHE"]
+    assert _stored_rows(cache_path) == 0
+    FingerprintCache.close_current()
+    assert _stored_rows(cache_path) == 1
+
+
 def test_extra_hashes_are_read_from_the_cache(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -81,6 +93,14 @@ def test_extra_hashes_are_read_from_the_cache(
     second = FingerprintExtraHashes().call(path=str(photo))
     assert second == first
     assert opens[0] == 1
+
+
+def _stored_rows(cache_path: str) -> int:
+    with sqlite3.connect(cache_path) as connection:
+        row = connection.execute("SELECT COUNT(*) FROM fingerprints").fetchone()
+    if row is None:
+        return 0
+    return int(row[0])
 
 
 def _count_phash(monkeypatch: pytest.MonkeyPatch) -> list[int]:
@@ -96,8 +116,6 @@ def _count_phash(monkeypatch: pytest.MonkeyPatch) -> list[int]:
 
 
 def _count_opens(monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    from PIL import Image
-
     opens = [0]
     real_open = Image.open
 

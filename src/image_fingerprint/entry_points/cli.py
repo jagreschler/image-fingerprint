@@ -1,6 +1,7 @@
 import argparse
 from importlib.metadata import version
 
+from image_fingerprint.commands.fingerprint_cache import FingerprintCache
 from image_fingerprint.entry_points.apply_renames_subcommand import (
     apply_renames_subcommand,
 )
@@ -21,6 +22,13 @@ from image_fingerprint.entry_points.undo_renames_subcommand import (
 
 
 def main() -> None:
+    try:
+        _main()
+    finally:
+        FingerprintCache.close_current()
+
+
+def _main() -> None:
     package_version = version("image-fingerprint")
     parser = build_parser(package_version=package_version)
     arguments = parser.parse_args()
