@@ -124,6 +124,6 @@ A move still tries `os.rename` first, which is what happens on one drive. When t
 
 ## 2026-12-09 — A JPEG missing its last bytes is still a photo
 
-Some real JPEGs are a few bytes short at the end. Pillow raises `OSError: image file is truncated`, and `FingerprintImage` turned that into `ValueError`, so `sort` printed `Skipping, not an image`. macOS Preview opens the same files. Jason checked four of them.
+Some real JPEGs are a few bytes short at the end. Pillow raises `OSError: image file is truncated`, and `FingerprintImage` turned that into `ValueError`, so `sort` printed `Skipping, not an image`. macOS Preview opens the same files.
 
 While a file is hashed, Pillow is allowed to load a truncated image. The previous value of that setting is put back afterward, including when the hash fails, so other Pillow use in the same process is unchanged. A file that is not an image still raises `ValueError` and is skipped.
