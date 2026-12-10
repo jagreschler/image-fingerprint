@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 
 from image_fingerprint.commands.compare_fingerprints import CompareFingerprints
+from image_fingerprint.commands.decide_borderline import BORDERLINE_WIDTH
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
 from tests.group_cli_helpers import file_bytes, read_groups
 from tests.image_builders import (
@@ -68,7 +69,7 @@ def test_threshold_joins_photos_only_within_that_distance(tmp_path: Path) -> Non
             "--output",
             str(joined),
             "--threshold",
-            str(comparison.distance),
+            str(comparison.distance + BORDERLINE_WIDTH),
         ],
         capture_output=True,
         text=True,

@@ -10,8 +10,8 @@ class GroupPhotos:
         self,
         *,
         photos: tuple[PhotoFingerprint, ...],
+        folder: str,
         threshold: int = DEFAULT_THRESHOLD,
-        folder: str = "",
     ) -> tuple[GroupedPhoto, ...]:
         ordered = tuple(sorted(photos, key=lambda photo: photo.path))
         parent = list(range(len(ordered)))

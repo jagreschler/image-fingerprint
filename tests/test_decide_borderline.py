@@ -1,5 +1,5 @@
 from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
-from image_fingerprint.commands.decide_borderline import BORDERLINE_START, DecideBorderline
+from image_fingerprint.commands.decide_borderline import BORDERLINE_WIDTH, DecideBorderline
 
 
 def test_phash_eight_with_dhash_eighteen_and_ahash_fifteen_is_not_a_match() -> None:
@@ -38,7 +38,7 @@ def test_an_average_of_exactly_the_threshold_is_not_a_match() -> None:
 def test_phash_six_matches_even_when_the_other_distances_disagree() -> None:
     command = DecideBorderline()
     matched = command.call(
-        phash_distance=BORDERLINE_START - 1,
+        phash_distance=DEFAULT_THRESHOLD - BORDERLINE_WIDTH,
         dhash_distance=18,
         ahash_distance=15,
         threshold=DEFAULT_THRESHOLD,
@@ -46,15 +46,24 @@ def test_phash_six_matches_even_when_the_other_distances_disagree() -> None:
     assert matched is True
 
 
-def test_a_distance_past_the_band_matches_when_it_is_within_the_threshold() -> None:
+def test_with_threshold_ten_phash_ten_is_borderline_and_phash_eight_is_clear() -> None:
     command = DecideBorderline()
-    matched = command.call(
-        phash_distance=DEFAULT_THRESHOLD + 1,
+    rejected = command.call(
+        phash_distance=10,
         dhash_distance=40,
         ahash_distance=40,
-        threshold=DEFAULT_THRESHOLD + 1,
+        threshold=10,
     )
-    assert matched is True
+    accepted = command.call(
+        phash_distance=8,
+        dhash_distance=40,
+        ahash_distance=40,
+        threshold=10,
+    )
+    assert command.is_borderline(distance=10, threshold=10) is True
+    assert rejected is False
+    assert command.is_borderline(distance=8, threshold=10) is False
+    assert accepted is True
 
 
 def test_phash_past_the_threshold_is_not_a_match() -> None:

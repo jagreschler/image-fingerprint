@@ -1,8 +1,10 @@
+from pathlib import Path
+
 from image_fingerprint.commands.compare_fingerprints import (
     DEFAULT_THRESHOLD,
     CompareFingerprints,
 )
-from image_fingerprint.commands.decide_borderline import BORDERLINE_START
+from image_fingerprint.commands.decide_borderline import BORDERLINE_WIDTH
 from image_fingerprint.commands.group_photos import GroupPhotos
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 
@@ -13,18 +15,32 @@ def low_bits(count: int) -> str:
 
 def test_no_photos_produces_no_rows() -> None:
     command = GroupPhotos()
-    rows = command.call(photos=())
+    rows = command.call(photos=(), folder="photos")
     assert rows == ()
 
 
 def test_a_clear_match_is_one_group() -> None:
     photos = (
         PhotoFingerprint(path="a.jpg", fingerprint="0" * 16),
-        PhotoFingerprint(path="b.jpg", fingerprint=low_bits(BORDERLINE_START - 1)),
+        PhotoFingerprint(path="b.jpg", fingerprint=low_bits(DEFAULT_THRESHOLD - BORDERLINE_WIDTH)),
     )
     command = GroupPhotos()
-    rows = command.call(photos=photos, threshold=DEFAULT_THRESHOLD)
+    rows = command.call(photos=photos, folder="photos", threshold=DEFAULT_THRESHOLD)
     assert rows[0].group == rows[1].group == 1
+
+
+def test_a_missing_borderline_file_is_not_a_match(tmp_path: Path) -> None:
+    photos = (
+        PhotoFingerprint(path="a.jpg", fingerprint="0" * 16),
+        PhotoFingerprint(path="b.jpg", fingerprint=low_bits(DEFAULT_THRESHOLD)),
+    )
+    command = GroupPhotos()
+    rows = command.call(
+        photos=photos,
+        threshold=DEFAULT_THRESHOLD,
+        folder=str(tmp_path),
+    )
+    assert [row.group for row in rows] == [1, 2]
 
 
 def test_one_bit_past_the_threshold_is_two_groups() -> None:
@@ -36,13 +52,13 @@ def test_one_bit_past_the_threshold_is_two_groups() -> None:
         ),
     )
     command = GroupPhotos()
-    rows = command.call(photos=photos, threshold=DEFAULT_THRESHOLD)
+    rows = command.call(photos=photos, folder="photos", threshold=DEFAULT_THRESHOLD)
     assert [row.group for row in rows] == [1, 2]
 
 
 def test_a_chain_of_matches_is_one_group() -> None:
     blank = "0" * 16
-    hop = BORDERLINE_START - 1
+    hop = DEFAULT_THRESHOLD - BORDERLINE_WIDTH
     neighbor = low_bits(hop)
     far_end = low_bits(hop * 2)
     outsider = "f" * 16
@@ -57,7 +73,7 @@ def test_a_chain_of_matches_is_one_group() -> None:
         PhotoFingerprint(path="d.jpg", fingerprint=outsider),
     )
     command = GroupPhotos()
-    rows = command.call(photos=photos)
+    rows = command.call(photos=photos, folder="photos")
     assert [row.group for row in rows] == [1, 1, 1, 2]
 
 
@@ -68,7 +84,7 @@ def test_group_numbers_follow_the_earliest_path() -> None:
         PhotoFingerprint(path="m.jpg", fingerprint="0" * 16),
     )
     command = GroupPhotos()
-    rows = command.call(photos=photos)
+    rows = command.call(photos=photos, folder="photos")
     assert [(row.path, row.group) for row in rows] == [
         ("a.jpg", 1),
         ("m.jpg", 2),
