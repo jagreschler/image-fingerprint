@@ -9,6 +9,7 @@ from image_fingerprint.entry_points.fingerprint_subcommand import (
     fingerprint_subcommand,
 )
 from image_fingerprint.entry_points.group_subcommand import group_subcommand
+from image_fingerprint.entry_points.overlaps_subcommand import overlaps_subcommand
 from image_fingerprint.entry_points.register_subcommands import register_subcommands
 from image_fingerprint.entry_points.rename_plan_subcommand import (
     rename_plan_subcommand,
@@ -48,6 +49,9 @@ def _main() -> None:
             output=arguments.output,
             threshold=arguments.threshold,
         )
+        return
+    if arguments.command == "overlaps":
+        overlaps_subcommand(threshold=arguments.threshold)
         return
     if arguments.command == "rename-plan":
         rename_plan_subcommand(

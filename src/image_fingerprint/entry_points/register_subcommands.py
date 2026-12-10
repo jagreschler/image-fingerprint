@@ -1,6 +1,9 @@
 import argparse
 
 from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
+from image_fingerprint.entry_points.register_file_subcommands import (
+    register_file_subcommands,
+)
 
 
 def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
@@ -49,47 +52,15 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
-    rename_plan_parser = subcommands.add_parser(
-        "rename-plan",
-        help="Write a preview of new photo names.",
+    overlaps_parser = subcommands.add_parser(
+        "overlaps",
+        help="List folders that share likely-duplicate photos from the cache.",
     )
-    rename_plan_parser.add_argument(
-        "groups_csv",
-        metavar="GROUPS_CSV",
-        help="Groups CSV from the group command.",
-    )
-    rename_plan_parser.add_argument(
-        "--folder",
-        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
-    )
-    rename_plan_parser.add_argument(
-        "--output",
-        help="CSV file to write. Defaults to plan-<timestamp>.csv.",
-    )
-    rename_plan_parser.add_argument(
-        "--move-to",
-        help="Check names in ROOT/<first GUID character>/ and move a taken edited time forward.",
-    )
-    apply_parser = subcommands.add_parser(
-        "apply-renames",
-        help="Rename files from a plan CSV and write an undo CSV.",
-    )
-    apply_parser.add_argument(
-        "plan_csv",
-        metavar="PLAN_CSV",
-        help="Rename plan CSV with old_path and new_path.",
-    )
-    apply_parser.add_argument(
-        "--folder",
-        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
-    )
-    apply_parser.add_argument(
-        "--undo",
-        help="Undo CSV to write. Defaults to undo-<timestamp>.csv.",
-    )
-    apply_parser.add_argument(
-        "--move-to",
-        help="Also move each renamed file into ROOT/<first GUID character>/.",
+    overlaps_parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Maximum differing bits that still count as the same picture.",
     )
     sort_parser = subcommands.add_parser(
         "sort",
@@ -111,29 +82,4 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
-    repair_parser = subcommands.add_parser(
-        "repair",
-        help="Append a missing JPEG end marker to files listed in a CSV.",
-    )
-    repair_parser.add_argument(
-        "repair_csv",
-        metavar="REPAIR_CSV",
-        help="CSV of photos that do not end with the JPEG end marker.",
-    )
-    repair_parser.add_argument(
-        "--folder",
-        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
-    )
-    undo_parser = subcommands.add_parser(
-        "undo-renames",
-        help="Reverse renames recorded in an undo CSV.",
-    )
-    undo_parser.add_argument(
-        "undo_csv",
-        metavar="UNDO_CSV",
-        help="Undo CSV written by apply-renames.",
-    )
-    undo_parser.add_argument(
-        "--folder",
-        help="Folder the paths are relative to. Overrides the folder stored in the CSV.",
-    )
+    register_file_subcommands(subcommands=subcommands)
