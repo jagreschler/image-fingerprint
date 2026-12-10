@@ -1,7 +1,6 @@
-from image_fingerprint.commands.compare_fingerprints import (
-    DEFAULT_THRESHOLD,
-    CompareFingerprints,
-)
+from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
+from image_fingerprint.commands.fingerprint_extra_hashes import FingerprintExtraHashes
+from image_fingerprint.commands.match_photos import MatchPhotos
 from image_fingerprint.value_objects.grouped_photo import GroupedPhoto
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 
@@ -12,19 +11,23 @@ class GroupPhotos:
         *,
         photos: tuple[PhotoFingerprint, ...],
         threshold: int = DEFAULT_THRESHOLD,
+        folder: str = "",
     ) -> tuple[GroupedPhoto, ...]:
         ordered = tuple(sorted(photos, key=lambda photo: photo.path))
         parent = list(range(len(ordered)))
-        compare = CompareFingerprints()
+        matcher = MatchPhotos()
+        extra_hashes = FingerprintExtraHashes()
         for left_index, left in enumerate(ordered):
             for right_index in range(left_index + 1, len(ordered)):
                 right = ordered[right_index]
-                comparison = compare.call(
-                    first=left.fingerprint,
-                    second=right.fingerprint,
+                matched = matcher.call(
+                    left=left,
+                    right=right,
+                    folder=folder,
                     threshold=threshold,
+                    extra_hashes=extra_hashes,
                 )
-                if comparison.is_match:
+                if matched:
                     self._join(parent, left_index, right_index)
         return self._rows(ordered, parent)
 

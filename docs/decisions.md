@@ -135,3 +135,9 @@ A JPEG is supposed to end with the two bytes `FF D9`. Some files are missing the
 `sort` and `group` write `needs-repair-<timestamp>.csv` when a photo that was fingerprinted does not end that way, using the same timestamp as the groups file. A file skipped as not an image is not listed. The paths are relative to the same folder the groups CSV stores, and that folder is saved in the file the same way. The command prints how many files need repair and the `repair` command to run. When every JPEG already ends correctly, it prints nothing extra and writes no repair file.
 
 `repair` appends `FF D9` to each listed file that does not already end with it. A file that already ends correctly is left unchanged, so running the command again changes nothing. The original modified time is restored after the append, because an edited name is taken from that time. A missing file is reported on one line and skipped.
+
+## 2026-12-09 — A borderline phash is checked against two more hashes
+
+A phash distance of 8 can be a real match or a false one. One false match was phash 8, dhash 18, and ahash 15. A true duplicate of the same original was 0, 0, and 0.
+
+Distance 6 or less is still a match on phash alone. Distance 7 or 8 is the borderline band, from `BORDERLINE_START` through the default threshold. Those pairs also compare `imagehash.dhash` and `imagehash.average_hash`, and they match only when the average of the three distances is under the threshold. A distance past that band still matches on phash alone when it is within the threshold. Above the threshold is not a match. The other two hashes are read only for a photo in a borderline pair, each file at most once per run. The groups CSV is unchanged. `compare` still reports the phash distance against the threshold.

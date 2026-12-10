@@ -2,6 +2,7 @@ from image_fingerprint.commands.compare_fingerprints import (
     DEFAULT_THRESHOLD,
     CompareFingerprints,
 )
+from image_fingerprint.commands.decide_borderline import BORDERLINE_START
 from image_fingerprint.commands.group_photos import GroupPhotos
 from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 
@@ -16,10 +17,10 @@ def test_no_photos_produces_no_rows() -> None:
     assert rows == ()
 
 
-def test_distance_equal_to_the_threshold_is_one_group() -> None:
+def test_a_clear_match_is_one_group() -> None:
     photos = (
         PhotoFingerprint(path="a.jpg", fingerprint="0" * 16),
-        PhotoFingerprint(path="b.jpg", fingerprint=low_bits(DEFAULT_THRESHOLD)),
+        PhotoFingerprint(path="b.jpg", fingerprint=low_bits(BORDERLINE_START - 1)),
     )
     command = GroupPhotos()
     rows = command.call(photos=photos, threshold=DEFAULT_THRESHOLD)
@@ -41,8 +42,9 @@ def test_one_bit_past_the_threshold_is_two_groups() -> None:
 
 def test_a_chain_of_matches_is_one_group() -> None:
     blank = "0" * 16
-    neighbor = low_bits(DEFAULT_THRESHOLD)
-    far_end = low_bits(DEFAULT_THRESHOLD * 2)
+    hop = BORDERLINE_START - 1
+    neighbor = low_bits(hop)
+    far_end = low_bits(hop * 2)
     outsider = "f" * 16
     compare = CompareFingerprints()
     assert compare.call(first=blank, second=neighbor).is_match is True
