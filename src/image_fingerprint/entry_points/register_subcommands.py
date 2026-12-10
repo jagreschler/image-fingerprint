@@ -12,6 +12,15 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         help="Print the perceptual hash of one image.",
     )
     fingerprint_parser.add_argument("path", help="Path to an image file.")
+    forget_parser = subcommands.add_parser(
+        "forget",
+        help="Remove cached fingerprints for photos inside a folder.",
+    )
+    forget_parser.add_argument(
+        "path",
+        metavar="PATH",
+        help="Folder to forget. Photos stay on disk. ./ and ~ are accepted.",
+    )
     compare_parser = subcommands.add_parser(
         "compare",
         help="Compare two images by fingerprint distance.",
