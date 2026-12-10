@@ -74,11 +74,16 @@ pytest
 - `image-fingerprint rename-plan GROUPS_CSV` prints a line such as `5 files to rename in 2 groups -> plan-2026-12-09-17-19-00.csv`.
 - `image-fingerprint apply-renames PLAN_CSV` prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
 - `image-fingerprint undo-renames UNDO_CSV` prints a line such as `Restored 5 files`.
+- `image-fingerprint sort FOLDER [FOLDER ...]` runs group, then rename-plan, then apply-renames. It writes the groups, plan, and undo CSVs. If the plan is empty, nothing is renamed.
+- `image-fingerprint repair REPAIR_CSV` appends a missing JPEG end marker to the files listed in that CSV. It prints a line such as `Repaired 2 files, 1 already fine`.
 
 ### Options
 
 - `--folder FOLDER` overrides the folder stored in the CSV.
-- `--threshold N` sets how many differing bits still count as the same picture, for both compare and group. The default is 8.
+- `--threshold N` sets how many differing bits still count as the same picture, for compare, group, overlaps, duplicate-report, and sort. The default is 8.
+- `--move-to ROOT` moves each renamed file into `ROOT/<first GUID character>/`. On rename-plan it also checks names in that folder and moves a taken edited time forward.
+- `--output PATH` writes the groups CSV, the rename plan, or the duplicate-report HTML to that path instead of the timestamped name.
+- `--undo PATH` writes the undo CSV to that path instead of `undo-<timestamp>.csv`.
 
 ## Glossary
 
