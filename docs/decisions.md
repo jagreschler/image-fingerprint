@@ -110,7 +110,7 @@ A matching filename is not enough to skip the move. The file is left out of the 
 
 The collision check treats a file that is moving as leaving its current path, so the file does not count as blocking its own slot. The destination is claimed, so a later file does not take the same slot. An edited name that would land on a claimed slot still moves its timestamp forward one second.
 
-## 2026-12-10 — Several folders share one parent in the CSV
+## 2026-12-09 — Several folders share one parent in the CSV
 
 `group` and `sort` take one or more folders and fingerprint every photo in them together, so a look-alike in one folder matches a photo in another. Jason will often pass the library itself: `sort ~/new-photos ROOT --move-to ROOT`. A new photo that matches a photo already in `ROOT/<character>/` joins that group. An existing `<guid>-original` supplies the GUID, the same rule used when a group already has a sorted name. The new photo moves into `ROOT/<character>/` as `<guid>-edited-<stamp>`. A file that is already at that full path stays out of the plan, so running the same sort again renames nothing.
 
