@@ -22,7 +22,7 @@ class PlanRenames:
         new_guid: NewUuid4,
         modified_time: ReadModifiedTime,
         move_to: str | None = None,
-        depth: int = 1,
+        depth: int | None,
     ) -> tuple[RenamePlanRow, ...]:
         grouped: dict[int, list[GroupedFile]] = {}
         for item in files:
@@ -68,7 +68,7 @@ class PlanRenames:
         reserved: set[str],
         move_to: str | None,
         taken: set[str],
-        depth: int,
+        depth: int | None,
     ) -> tuple[RenamePlanRow, ...]:
         try:
             times = self._times(
@@ -108,7 +108,7 @@ class PlanRenames:
         move_to: str | None,
         new_path: str,
         destinations: set[str],
-        depth: int,
+        depth: int | None,
     ) -> None:
         locator = BuildRenameDestination()
         destination = locator.call(

@@ -1,8 +1,11 @@
 from pathlib import Path
 
+import argparse
+
 import pytest
 
 from image_fingerprint.commands.build_guid_folder_path import BuildGuidFolderPath
+from image_fingerprint.entry_points.register_file_subcommands import per_folder_value
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
 from image_fingerprint.queries.guid_folder_depth import GuidFolderDepth
 
@@ -25,10 +28,21 @@ def test_depth_is_the_smallest_that_fits_the_limit() -> None:
     assert command.call(total=257, per_folder=1) == 3
 
 
-def test_a_limit_below_one_is_rejected() -> None:
+def test_a_bad_total_or_limit_names_the_argument() -> None:
     command = GuidFolderDepth()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="per_folder must be at least 1"):
         command.call(total=1, per_folder=0)
+    with pytest.raises(ValueError, match="total must be at least 0"):
+        command.call(total=-1, per_folder=100)
+
+
+def test_per_folder_must_be_a_whole_number_of_at_least_one() -> None:
+    message = "--per-folder must be a whole number of at least 1"
+    with pytest.raises(argparse.ArgumentTypeError, match=message):
+        per_folder_value("abc")
+    with pytest.raises(argparse.ArgumentTypeError, match=message):
+        per_folder_value("0")
+    assert per_folder_value("100") == 100
 
 
 def test_depth_two_uses_the_first_character_then_the_first_two(tmp_path: Path) -> None:

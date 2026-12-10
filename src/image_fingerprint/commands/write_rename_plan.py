@@ -11,7 +11,7 @@ class WriteRenamePlan:
         rows: tuple[RenamePlanRow, ...],
         output: str,
         folder: str,
-        depth: int | None = None,
+        depth: int | None,
     ) -> None:
         output_path = Path(output)
         stored = str(Path(folder).resolve())

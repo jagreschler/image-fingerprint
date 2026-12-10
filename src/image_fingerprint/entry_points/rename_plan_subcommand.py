@@ -36,24 +36,22 @@ def rename_plan_subcommand(
         print(f"Not a groups CSV: {groups_csv}", file=sys.stderr)
         raise SystemExit(1) from None
     if len(files) == 0:
-        _write_plan(rows=(), output_path=output_path, folder=".")
+        _write_plan(rows=(), output_path=output_path, folder=".", depth=None)
         _print_summary(rows=(), output_path=output_path)
         return
     folder = chosen_folder(given=folder, csv_path=groups_csv)
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
-    placed_depth = 1
-    recorded: int | None = None
+    depth: int | None = None
     if move_to is not None:
         chooser = ChooseGuidDepth()
-        placed_depth = chooser.call(
+        depth = chooser.call(
             root=move_to,
             per_folder=per_folder,
             folder=folder,
             relative_paths=_paths_in_groups(files),
         )
-        recorded = placed_depth
     planner = PlanRenames()
     rows = planner.call(
         folder=folder,
@@ -61,9 +59,9 @@ def rename_plan_subcommand(
         new_guid=NewUuid4(),
         modified_time=ReadModifiedTime(),
         move_to=move_to,
-        depth=placed_depth,
+        depth=depth,
     )
-    _write_plan(rows=rows, output_path=output_path, folder=folder, depth=recorded)
+    _write_plan(rows=rows, output_path=output_path, folder=folder, depth=depth)
     _print_summary(rows=rows, output_path=output_path)
 
 
@@ -79,7 +77,7 @@ def _write_plan(
     rows: tuple[RenamePlanRow, ...],
     output_path: str,
     folder: str,
-    depth: int | None = None,
+    depth: int | None,
 ) -> None:
     writer = WriteRenamePlan()
     try:

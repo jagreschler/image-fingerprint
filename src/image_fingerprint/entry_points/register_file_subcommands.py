@@ -4,12 +4,13 @@ from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
 
 
 def per_folder_value(text: str) -> int:
+    message = "--per-folder must be a whole number of at least 1"
     try:
         number = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError("--per-folder must be at least 1") from None
+        raise argparse.ArgumentTypeError(message) from None
     if number < 1:
-        raise argparse.ArgumentTypeError("--per-folder must be at least 1")
+        raise argparse.ArgumentTypeError(message)
     return number
 
 

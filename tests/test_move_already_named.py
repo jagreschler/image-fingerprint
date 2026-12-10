@@ -31,6 +31,7 @@ def test_a_correct_name_already_in_the_guid_folder_has_no_row(tmp_path: Path) ->
         new_guid=GuidList(),
         modified_time=ReadModifiedTime(),
         move_to=str(root),
+        depth=1,
     )
     assert rows == ()
 

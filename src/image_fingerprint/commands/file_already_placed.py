@@ -11,7 +11,7 @@ class FileAlreadyPlaced:
         move_to: str | None,
         member_path: str,
         new_path: str,
-        depth: int,
+        depth: int | None,
     ) -> bool:
         if new_path != member_path:
             return False

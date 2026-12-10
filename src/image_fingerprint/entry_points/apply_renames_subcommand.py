@@ -1,4 +1,3 @@
-import csv
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +10,7 @@ from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
 from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
+from image_fingerprint.queries.read_plan_depth import ReadPlanDepth
 from image_fingerprint.value_objects.file_rename import FileRename
 
 
@@ -30,11 +30,16 @@ def apply_renames_subcommand(
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
+    try:
+        recorded = ReadPlanDepth().call(path=plan_path)
+    except ValueError:
+        print(f"Not a rename CSV: {plan_path}", file=sys.stderr)
+        raise SystemExit(1) from None
     planned = _moves(
         folder=folder,
         root=move_to,
         renames=renames,
-        recorded=_recorded_depth(plan_path),
+        recorded=recorded,
         per_folder=per_folder,
     )
     command = ApplyRenames()
@@ -83,28 +88,6 @@ def _moves(
     except ValueError as error:
         print(f"No GUID in {error}", file=sys.stderr)
         raise SystemExit(1) from None
-
-
-def _recorded_depth(plan_path: str) -> int | None:
-    with Path(plan_path).open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fieldnames = reader.fieldnames or []
-        if "depth" not in fieldnames:
-            return None
-        for record in reader:
-            text = (record.get("depth") or "").strip()
-            if text == "":
-                continue
-            try:
-                depth = int(text)
-            except ValueError:
-                print(f"Not a rename CSV: {plan_path}", file=sys.stderr)
-                raise SystemExit(1) from None
-            if depth < 1:
-                print(f"Not a rename CSV: {plan_path}", file=sys.stderr)
-                raise SystemExit(1) from None
-            return depth
-    return None
 
 
 def _read_plan(plan_path: str) -> tuple[FileRename, ...]:

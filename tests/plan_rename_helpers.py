@@ -34,5 +34,6 @@ def plan(
         files=files,
         new_guid=guids_source,
         modified_time=ModifiedTimes(full_times),
+        depth=None,
     )
     return rows, guids_source

@@ -13,7 +13,7 @@ class ShiftTakenEditedNames:
         move_to: str | None,
         named: tuple[tuple[GroupedFile, str], ...],
         taken: set[str],
-        depth: int,
+        depth: int | None,
     ) -> tuple[tuple[GroupedFile, str], ...]:
         locator = BuildRenameDestination()
         advancer = AdvanceEditedStamp()
@@ -82,7 +82,7 @@ class ShiftTakenEditedNames:
         relative_path: str,
         claimed: set[str],
         locator: BuildRenameDestination,
-        depth: int,
+        depth: int | None,
     ) -> None:
         destination = locator.call(
             folder=folder,
@@ -102,7 +102,7 @@ class ShiftTakenEditedNames:
         current: str,
         locator: BuildRenameDestination,
         advancer: AdvanceEditedStamp,
-        depth: int,
+        depth: int | None,
     ) -> str:
         candidate = relative_path
         destination = locator.call(
