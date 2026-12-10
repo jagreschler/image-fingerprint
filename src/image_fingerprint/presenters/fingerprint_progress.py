@@ -11,18 +11,14 @@ class FingerprintProgress:
         self._stream = stream
         self._clock = time.monotonic if clock is None else clock
         self._drawn_at: float | None = None
-        self._done = 0
-        self._total = 0
-        self._cached = 0
 
     def draw(self, *, done: int, total: int, cached: int) -> None:
-        self._remember(done=done, total=total, cached=cached)
         if not self._visible():
             return
         now = self._clock()
         if not self._due(done=done, total=total, now=now):
             return
-        self._paint(finished=False, now=now)
+        self._paint(done=done, total=total, cached=cached, finished=False, now=now)
 
     def clear(self) -> None:
         if not self._visible():
@@ -30,20 +26,15 @@ class FingerprintProgress:
         self._stream.write(_CLEAR)
         self._stream.flush()
 
-    def redraw(self) -> None:
+    def redraw(self, *, done: int, total: int, cached: int) -> None:
         if not self._visible():
             return
-        self._paint(finished=False, now=self._clock())
+        self._paint(done=done, total=total, cached=cached, finished=False, now=self._clock())
 
-    def finish(self) -> None:
-        if not self._visible() or self._total == 0:
+    def finish(self, *, done: int, total: int, cached: int) -> None:
+        if not self._visible() or total == 0:
             return
-        self._paint(finished=True, now=self._clock())
-
-    def _remember(self, *, done: int, total: int, cached: int) -> None:
-        self._done = done
-        self._total = total
-        self._cached = cached
+        self._paint(done=done, total=total, cached=cached, finished=True, now=self._clock())
 
     def _visible(self) -> bool:
         return self._stream.isatty()
@@ -53,8 +44,16 @@ class FingerprintProgress:
             return True
         return now - self._drawn_at >= INTERVAL
 
-    def _paint(self, *, finished: bool, now: float) -> None:
-        line = f"\rFingerprinting {self._done:,} of {self._total:,} ({self._cached:,} from cache)"
+    def _paint(
+        self,
+        *,
+        done: int,
+        total: int,
+        cached: int,
+        finished: bool,
+        now: float,
+    ) -> None:
+        line = f"\rFingerprinting {done:,} of {total:,} ({cached:,} from cache)"
         if finished:
             line += "\n"
         self._stream.write(line)

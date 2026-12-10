@@ -3,7 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TextIO
 
-from image_fingerprint.commands.compute_hash import ComputeHash
+from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.commands.compute_phash import ComputePhash
 from image_fingerprint.commands.remember_phash import RememberPhash
 from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
@@ -32,15 +32,14 @@ class CollectPhotoFingerprints:
             if remembered is None:
                 progress.clear()
                 print(f"Skipping, not an image: {relative}", file=output)
-                progress.draw(done=index, total=total, cached=cached)
-                progress.redraw()
+                progress.redraw(done=index, total=total, cached=cached)
                 continue
             if remembered.from_cache:
                 cached += 1
             progress.draw(done=index, total=total, cached=cached)
             photo = PhotoFingerprint(path=relative, fingerprint=remembered.fingerprint)
             photos.append(photo)
-        progress.finish()
+        progress.finish(done=total, total=total, cached=cached)
         return tuple(photos)
 
     def _one(self, *, path: str, compute: ComputeHash) -> RememberedPhash | None:

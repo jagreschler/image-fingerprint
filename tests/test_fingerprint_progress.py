@@ -80,7 +80,7 @@ def test_redraws_wait_until_the_interval_except_the_last_item() -> None:
     progress.draw(done=1, total=3, cached=0)
     progress.draw(done=2, total=3, cached=0)
     progress.draw(done=3, total=3, cached=0)
-    progress.finish()
+    progress.finish(done=3, total=3, cached=0)
     text = stream.getvalue()
     assert "\rFingerprinting 1 of 3 (0 from cache)" in text
     assert "2 of 3" not in text
@@ -91,6 +91,6 @@ def test_counts_use_thousands_separators() -> None:
     stream = _Stream(tty=True)
     progress = FingerprintProgress(stream=stream, clock=lambda: 0.0)
     progress.draw(done=1234, total=50000, cached=980)
-    progress.finish()
+    progress.finish(done=1234, total=50000, cached=980)
     line = "\rFingerprinting 1,234 of 50,000 (980 from cache)\n"
     assert stream.getvalue().endswith(line)

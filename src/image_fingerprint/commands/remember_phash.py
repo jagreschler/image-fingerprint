@@ -1,4 +1,4 @@
-from image_fingerprint.commands.compute_hash import ComputeHash
+from image_fingerprint.protocols.compute_hash import ComputeHash
 from image_fingerprint.commands.lookup_cached_photo import LookupCachedPhoto
 from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 from image_fingerprint.value_objects.remembered_phash import RememberedPhash
