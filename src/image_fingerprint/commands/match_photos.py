@@ -7,6 +7,10 @@ from image_fingerprint.value_objects.photo_fingerprint import PhotoFingerprint
 
 
 class MatchPhotos:
+    def __init__(self) -> None:
+        self._compare = CompareFingerprints()
+        self._decide = DecideBorderline()
+
     def call(
         self,
         *,
@@ -16,14 +20,12 @@ class MatchPhotos:
         threshold: int,
         extra_hashes: FingerprintExtraHashes,
     ) -> bool:
-        compare = CompareFingerprints()
-        comparison = compare.call(
+        comparison = self._compare.call(
             first=left.fingerprint,
             second=right.fingerprint,
             threshold=threshold,
         )
-        decide = DecideBorderline()
-        if not decide.is_borderline(distance=comparison.distance, threshold=threshold):
+        if not self._decide.is_borderline(distance=comparison.distance, threshold=threshold):
             return comparison.is_match
         left_path = str(Path(folder) / left.path)
         right_path = str(Path(folder) / right.path)
@@ -32,11 +34,11 @@ class MatchPhotos:
             right_dhash, right_ahash = extra_hashes.call(path=right_path)
         except (ValueError, FileNotFoundError):
             return False
-        dhash_distance = compare.call(first=left_dhash, second=right_dhash).distance
-        ahash_distance = compare.call(first=left_ahash, second=right_ahash).distance
-        return decide.call(
+        dhash = self._compare.call(first=left_dhash, second=right_dhash)
+        ahash = self._compare.call(first=left_ahash, second=right_ahash)
+        return self._decide.call(
             phash_distance=comparison.distance,
-            dhash_distance=dhash_distance,
-            ahash_distance=ahash_distance,
+            dhash_distance=dhash.distance,
+            ahash_distance=ahash.distance,
             threshold=threshold,
         )
