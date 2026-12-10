@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import TextIO
 
 from image_fingerprint.presenters.count_progress import CountProgress
-from image_fingerprint.queries.has_end_marker import HasEndMarker
+from image_fingerprint.queries.needs_end_marker_repair import NeedsEndMarkerRepair
 
 
 class VerifyFileIntegrity:
@@ -22,13 +22,13 @@ class VerifyFileIntegrity:
             stream=output,
             clock=clock,
         )
-        checker = HasEndMarker()
+        checker = NeedsEndMarkerRepair()
         root = Path(folder)
         missing: list[str] = []
         total = len(paths)
         for index, relative in enumerate(paths, start=1):
-            has_marker = checker.call(path=root / relative)
-            if not has_marker:
+            needs_repair = checker.call(path=root / relative)
+            if needs_repair:
                 missing.append(relative)
             progress.draw(done=index, total=total, cached=None)
         progress.finish(done=total, total=total, cached=None)

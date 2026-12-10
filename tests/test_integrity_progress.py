@@ -5,11 +5,21 @@ import pytest
 
 from image_fingerprint.commands.compare_fingerprints import DEFAULT_THRESHOLD
 from image_fingerprint.entry_points.group_subcommand import group_subcommand
+from image_fingerprint.queries.needs_end_marker_repair import NeedsEndMarkerRepair
 from image_fingerprint.queries.verify_file_integrity import VerifyFileIntegrity
 from tests.image_builders import save_checkerboard, save_truncated_jpeg
 from tests.tty_stream import TtyStream
 
 WHEN = datetime(2026, 12, 10, 4, 30, 0)
+
+
+def test_a_short_jpeg_needs_repair_and_an_unreadable_file_does_not(tmp_path: Path) -> None:
+    whole = save_checkerboard(tmp_path / "whole.jpg", size=32)
+    short = save_truncated_jpeg(tmp_path / "short.jpg")
+    checker = NeedsEndMarkerRepair()
+    assert checker.call(path=short) is True
+    assert checker.call(path=whole) is False
+    assert checker.call(path=tmp_path / "gone.jpg") is False
 
 
 def test_a_tty_shows_the_final_integrity_count(tmp_path: Path) -> None:
