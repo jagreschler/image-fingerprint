@@ -1,5 +1,4 @@
-HASH_BITS = 64
-HASH_HEX_LENGTH = HASH_BITS // 4
+from image_fingerprint.hash_size import HASH_BITS
 
 
 class PhashIndex:
@@ -21,7 +20,6 @@ class PhashIndex:
         self._masks = tuple(masks)
         self._buckets: list[dict[int, list[int]]] = [{} for _ in shifts]
         self._seen: list[int] = []
-        self._found: list[int] = []
         self._stamp = 0
 
     def add(self, *, index: int, phash: int) -> None:
@@ -35,12 +33,11 @@ class PhashIndex:
                 self._buckets[band][value] = bucket
             bucket.append(index)
 
-    def candidates(self, *, phash: int) -> list[int]:
+    def candidates(self, *, phash: int) -> tuple[int, ...]:
         self._stamp += 1
         stamp = self._stamp
         seen = self._seen
-        found = self._found
-        found.clear()
+        found = []
         for band, shift in enumerate(self._shifts):
             value = (phash >> shift) & self._masks[band]
             bucket = self._buckets[band].get(value)
@@ -51,4 +48,4 @@ class PhashIndex:
                     continue
                 seen[item] = stamp
                 found.append(item)
-        return found
+        return tuple(found)

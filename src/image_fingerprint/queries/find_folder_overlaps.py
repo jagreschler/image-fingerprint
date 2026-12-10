@@ -1,54 +1,55 @@
 from pathlib import Path
 
+from image_fingerprint.hash_size import HASH_HEX_LENGTH
+from image_fingerprint.indexes.phash_index import PhashIndex
 from image_fingerprint.queries.match_cached_hashes import MatchCachedHashes
-from image_fingerprint.queries.phash_index import HASH_HEX_LENGTH, PhashIndex
 from image_fingerprint.repositories.fingerprint_cache import FingerprintCache
 from image_fingerprint.value_objects.cached_fingerprint import CachedFingerprint
 from image_fingerprint.value_objects.folder_overlap import FolderOverlap
+from image_fingerprint.value_objects.indexed_photo import IndexedPhoto
 
 
 class FindFolderOverlaps:
     def call(self, *, threshold: int) -> tuple[FolderOverlap, ...]:
-        photos, bits, folders = self._present()
+        photos = self._present()
         index = PhashIndex(threshold=threshold)
         matcher = MatchCachedHashes()
         counts: dict[tuple[str, str], int] = {}
         for position, photo in enumerate(photos):
-            folder = folders[position]
-            photo_bits = bits[position]
-            for other_index in index.candidates(phash=photo_bits):
-                if folders[other_index] == folder:
+            for other_index in index.candidates(phash=photo.bits):
+                other = photos[other_index]
+                if other.folder == photo.folder:
                     continue
-                distance = (photo_bits ^ bits[other_index]).bit_count()
+                distance = (photo.bits ^ other.bits).bit_count()
                 if distance > threshold:
                     continue
                 matched = matcher.call(
-                    left=photos[other_index],
-                    right=photo,
+                    left=other.photo,
+                    right=photo.photo,
                     threshold=threshold,
                     distance=distance,
                 )
                 if not matched:
                     continue
-                pair = self._pair(left=folders[other_index], right=folder)
+                pair = self._pair(left=other.folder, right=photo.folder)
                 counts[pair] = counts.get(pair, 0) + 1
-            index.add(index=position, phash=photo_bits)
+            index.add(index=position, phash=photo.bits)
         return self._ranked(counts)
 
-    def _present(
-        self,
-    ) -> tuple[tuple[CachedFingerprint, ...], tuple[int, ...], tuple[str, ...]]:
-        photos = []
-        bits = []
-        folders = []
+    def _present(self) -> tuple[IndexedPhoto, ...]:
+        kept = []
         for photo in FingerprintCache.current().photos():
             parsed = self._bits(photo)
             if parsed is None:
                 continue
-            photos.append(photo)
-            bits.append(parsed)
-            folders.append(str(Path(photo.path).parent))
-        return tuple(photos), tuple(bits), tuple(folders)
+            kept.append(
+                IndexedPhoto(
+                    photo=photo,
+                    bits=parsed,
+                    folder=str(Path(photo.path).parent),
+                )
+            )
+        return tuple(kept)
 
     def _bits(self, photo: CachedFingerprint) -> int | None:
         if not Path(photo.path).is_file():
