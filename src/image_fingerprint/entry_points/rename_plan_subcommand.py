@@ -21,7 +21,7 @@ def rename_plan_subcommand(
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
-    output_path = namer.call(kind="plan", given=output, now=now)
+    output_path = namer.call(kind="plan", given=output, now=now, suffix=".csv")
     reader = ReadGroupsCsv()
     try:
         files = reader.call(path=groups_csv)

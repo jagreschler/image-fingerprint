@@ -20,9 +20,9 @@ def sort_subcommand(
 ) -> None:
     namer = BuildTimestampedPath()
     moment = now or datetime.now()
-    groups_path = namer.call(kind="groups", now=moment)
-    plan_path = namer.call(kind="plan", now=moment)
-    undo_path = namer.call(kind="undo", now=moment)
+    groups_path = namer.call(kind="groups", now=moment, suffix=".csv")
+    plan_path = namer.call(kind="plan", now=moment, suffix=".csv")
+    undo_path = namer.call(kind="undo", now=moment, suffix=".csv")
     group_subcommand(
         folders=folders,
         threshold=threshold,

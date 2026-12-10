@@ -8,7 +8,7 @@ class BuildTimestampedPath:
         kind: str,
         given: str | None = None,
         now: datetime | None = None,
-        suffix: str = ".csv",
+        suffix: str,
     ) -> str:
         if given:
             return given

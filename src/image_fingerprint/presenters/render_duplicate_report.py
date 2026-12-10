@@ -1,14 +1,16 @@
 import html
 from pathlib import Path
 
-from image_fingerprint.value_objects.duplicate_pair import DuplicatePair
+from image_fingerprint.value_objects.folder_overlap import FolderOverlap
 
 _STYLE = "img{max-width:240px;height:auto}.pair{display:flex;gap:16px}"
 
 
 class RenderDuplicateReport:
-    def call(self, *, pairs: tuple[DuplicatePair, ...]) -> str:
-        sections = self._sections(pairs)
+    def call(self, *, overlaps: tuple[FolderOverlap, ...]) -> str:
+        sections = []
+        for overlap in overlaps:
+            sections.append(self._section(overlap=overlap))
         body = "\n".join(sections)
         return (
             "<!DOCTYPE html>\n"
@@ -24,37 +26,18 @@ class RenderDuplicateReport:
             "</html>\n"
         )
 
-    def _sections(self, pairs: tuple[DuplicatePair, ...]) -> tuple[str, ...]:
-        grouped: dict[tuple[str, str], list[DuplicatePair]] = {}
-        for pair in pairs:
-            key = (pair.left_folder, pair.right_folder)
-            grouped.setdefault(key, []).append(pair)
-        sections = []
-        for key, items in grouped.items():
-            ordered = tuple(sorted(items, key=lambda item: (item.left_path, item.right_path)))
-            section = self._section(left=key[0], right=key[1], pairs=ordered)
-            sections.append((len(ordered), key[0], key[1], section))
-        sections.sort(key=lambda item: (-item[0], item[1], item[2]))
-        rendered = []
-        for item in sections:
-            rendered.append(item[3])
-        return tuple(rendered)
-
-    def _section(
-        self,
-        *,
-        left: str,
-        right: str,
-        pairs: tuple[DuplicatePair, ...],
-    ) -> str:
-        count = len(pairs)
+    def _section(self, *, overlap: FolderOverlap) -> str:
+        count = overlap.count
         if count == 1:
             label = "likely duplicate"
         else:
             label = "likely duplicates"
-        title = f"{count} {label}: {html.escape(left)} &lt;-&gt; {html.escape(right)}"
+        title = (
+            f"{count} {label}: {html.escape(overlap.left)} &lt;-&gt; "
+            f"{html.escape(overlap.right)}"
+        )
         rows = []
-        for pair in pairs:
+        for pair in overlap.pairs:
             left_figure = self._figure(
                 path=pair.left_path,
                 folder=pair.left_folder,

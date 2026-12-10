@@ -12,21 +12,21 @@ LATER = datetime(2026, 12, 9, 17, 19, 1)
 
 def test_a_missing_path_uses_the_clock() -> None:
     command = BuildTimestampedPath()
-    path = command.call(kind="groups", now=WHEN, given=None)
+    path = command.call(kind="groups", now=WHEN, given=None, suffix=".csv")
     assert path == "groups-2026-12-09-17-19-00.csv"
 
 
 def test_two_times_give_different_names() -> None:
     command = BuildTimestampedPath()
-    first = command.call(kind="groups", now=WHEN, given=None)
-    second = command.call(kind="groups", now=LATER, given=None)
+    first = command.call(kind="groups", now=WHEN, given=None, suffix=".csv")
+    second = command.call(kind="groups", now=LATER, given=None, suffix=".csv")
     assert first != second
 
 
 def test_an_explicit_path_is_kept() -> None:
     command = BuildTimestampedPath()
     given = "custom/out.csv"
-    assert command.call(kind="plan", now=WHEN, given=given) == given
+    assert command.call(kind="plan", now=WHEN, given=given, suffix=".csv") == given
 
 
 def test_group_writes_the_timestamped_name_in_the_working_directory(

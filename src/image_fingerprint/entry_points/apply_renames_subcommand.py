@@ -20,7 +20,7 @@ def apply_renames_subcommand(
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
-    undo_file = namer.call(kind="undo", given=undo_path, now=now)
+    undo_file = namer.call(kind="undo", given=undo_path, now=now, suffix=".csv")
     renames = _read_plan(plan_path)
     folder = chosen_folder(given=folder, csv_path=plan_path)
     if not Path(folder).is_dir():
