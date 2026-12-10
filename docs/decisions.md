@@ -127,3 +127,11 @@ A move still tries `os.rename` first, which is what happens on one drive. When t
 Some real JPEGs are a few bytes short at the end. Pillow raises `OSError: image file is truncated`, and `FingerprintImage` turned that into `ValueError`, so `sort` printed `Skipping, not an image`. macOS Preview opens the same files.
 
 While a file is hashed, Pillow is allowed to load a truncated image. The previous value of that setting is put back afterward, including when the hash fails, so other Pillow use in the same process is unchanged. A file that is not an image still raises `ValueError` and is skipped.
+
+## 2026-12-09 — A JPEG without its end marker is listed, then repaired
+
+A JPEG is supposed to end with the two bytes `FF D9`. Some files are missing them. Fingerprinting can still read those files, so the check does not ask Pillow. It reads the last two bytes.
+
+`sort` and `group` write `needs-repair-<timestamp>.csv` when a photo that was fingerprinted does not end that way, using the same timestamp as the groups file. A file skipped as not an image is not listed. The paths are relative to the same folder the groups CSV stores, and that folder is saved in the file the same way. The command prints how many files need repair and the `repair` command to run. When every JPEG already ends correctly, it prints nothing extra and writes no repair file.
+
+`repair` appends `FF D9` to each listed file that does not already end with it. A file that already ends correctly is left unchanged, so running the command again changes nothing. A missing file is reported on one line and skipped.

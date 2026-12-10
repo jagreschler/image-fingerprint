@@ -19,20 +19,21 @@ def sort_subcommand(
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
-    groups_path = namer.call(kind="groups", now=now)
-    plan_path = namer.call(kind="plan", now=now)
-    undo_path = namer.call(kind="undo", now=now)
+    moment = now or datetime.now()
+    groups_path = namer.call(kind="groups", now=moment)
+    plan_path = namer.call(kind="plan", now=moment)
+    undo_path = namer.call(kind="undo", now=moment)
     group_subcommand(
         folders=folders,
         threshold=threshold,
         output=groups_path,
-        now=now,
+        now=moment,
     )
     rename_plan_subcommand(
         groups_csv=groups_path,
         output=plan_path,
         move_to=move_to,
-        now=now,
+        now=moment,
     )
     reader = ReadFileRenames()
     renames = reader.call(path=plan_path)
@@ -42,5 +43,5 @@ def sort_subcommand(
         plan_path=plan_path,
         undo_path=undo_path,
         move_to=move_to,
-        now=now,
+        now=moment,
     )
