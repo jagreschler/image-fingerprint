@@ -5,7 +5,7 @@ from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
 from image_fingerprint.commands.fingerprint_image import FingerprintImage
-from image_fingerprint.commands.show_fingerprint_progress import ShowFingerprintProgress
+from image_fingerprint.presenters.fingerprint_progress import FingerprintProgress
 from tests.image_builders import save_checkerboard
 
 
@@ -62,12 +62,25 @@ def test_a_skip_message_is_on_its_own_line(tmp_path: Path) -> None:
     assert after.startswith("\rFingerprinting 2 of 2")
 
 
+def test_an_empty_list_prints_nothing(tmp_path: Path) -> None:
+    stream = _Stream(tty=True)
+    photos = CollectPhotoFingerprints().call(
+        folder=str(tmp_path),
+        paths=(),
+        stream=stream,
+        clock=lambda: 0.0,
+    )
+    assert photos == ()
+    assert stream.getvalue() == ""
+
+
 def test_redraws_wait_until_the_interval_except_the_last_item() -> None:
     stream = _Stream(tty=True)
-    progress = ShowFingerprintProgress(stream=stream, clock=lambda: 0.0)
-    progress.call(done=1, total=3, cached=0)
-    progress.call(done=2, total=3, cached=0)
-    progress.call(done=3, total=3, cached=0, finished=True)
+    progress = FingerprintProgress(stream=stream, clock=lambda: 0.0)
+    progress.draw(done=1, total=3, cached=0)
+    progress.draw(done=2, total=3, cached=0)
+    progress.draw(done=3, total=3, cached=0)
+    progress.finish()
     text = stream.getvalue()
     assert "\rFingerprinting 1 of 3 (0 from cache)" in text
     assert "2 of 3" not in text
@@ -76,11 +89,8 @@ def test_redraws_wait_until_the_interval_except_the_last_item() -> None:
 
 def test_counts_use_thousands_separators() -> None:
     stream = _Stream(tty=True)
-    ShowFingerprintProgress(stream=stream, clock=lambda: 0.0).call(
-        done=1234,
-        total=50000,
-        cached=980,
-        finished=True,
-    )
+    progress = FingerprintProgress(stream=stream, clock=lambda: 0.0)
+    progress.draw(done=1234, total=50000, cached=980)
+    progress.finish()
     line = "\rFingerprinting 1,234 of 50,000 (980 from cache)\n"
-    assert stream.getvalue() == line
+    assert stream.getvalue().endswith(line)
