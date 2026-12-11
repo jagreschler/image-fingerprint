@@ -213,3 +213,9 @@ The depth rule left Jason's existing library at `ROOT/<first character>/`. Those
 The plan stores that move as a path relative to the folder being sorted. Sorting an inbox while the library sits beside it writes a path that steps up out of the inbox. Apply follows that path, and undo puts the inbox photos and the library photos back.
 
 If the destination name is already taken, by a file on disk or by another row in this plan, that one file is skipped. Stderr says `Skipping <path>: destination already used`. The rest of the plan still runs. Apply still refuses to overwrite a file that did get a row.
+
+## 2026-12-11 — A map of the design patterns in this code
+
+The folders already say what role each file plays. A reader still had to open the tree to learn which of those roles this project uses.
+
+`docs/design-patterns.md` is that list. Each entry says what the role is for here, and names one to three files that play it. A role is listed only when the code has it. `docs/features.md` links to the page.
