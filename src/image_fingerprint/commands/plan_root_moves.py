@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 
 from image_fingerprint.commands.build_guid_folder_path import BuildGuidFolderPath
-from image_fingerprint.queries.guid_jpegs_under import GuidJpegsUnder
 from image_fingerprint.value_objects.rename_plan_row import RenamePlanRow
 
 
@@ -15,9 +14,8 @@ class PlanRootMoves:
         root: str,
         depth: int,
         planned: tuple[RenamePlanRow, ...],
+        photos: tuple[str, ...],
     ) -> tuple[RenamePlanRow, ...]:
-        listed = GuidJpegsUnder()
-        photos = listed.call(root=root)
         sources = self._sources(folder=folder, planned=planned)
         claimed = self._claimed(root=root, depth=depth, planned=planned)
         group = self._group(planned)
@@ -65,10 +63,4 @@ class PlanRootMoves:
         return Path(text)
 
     def _group(self, planned: tuple[RenamePlanRow, ...]) -> int:
-        if len(planned) == 0:
-            return 0
-        highest = planned[0].group
-        for row in planned:
-            if row.group > highest:
-                highest = row.group
-        return highest + 1
+        return max((row.group for row in planned), default=-1) + 1

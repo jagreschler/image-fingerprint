@@ -1,20 +1,18 @@
 from pathlib import Path
 
 from image_fingerprint.queries.guid_folder_depth import GuidFolderDepth
-from image_fingerprint.queries.guid_jpegs_under import GuidJpegsUnder
 
 
 class ChooseGuidDepth:
     def call(
         self,
         *,
-        root: str,
         per_folder: int,
         folder: str,
         relative_paths: tuple[str, ...],
+        photos: tuple[str, ...],
     ) -> int:
-        listed = GuidJpegsUnder()
-        counted = {Path(path) for path in listed.call(root=root)}
+        counted = {Path(path).resolve() for path in photos}
         base = Path(folder)
         for relative in relative_paths:
             counted.add((base / relative).resolve())

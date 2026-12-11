@@ -210,4 +210,6 @@ The depth rule left Jason's existing library at `ROOT/<first character>/`. Those
 
 `rename-plan --move-to ROOT` and `sort --move-to ROOT` now walk `ROOT` after the grouping plan. Each GUID-named JPEG whose folder is not the depth folder gets a plan row. The filename stays the same. Apply moves it, and the undo CSV records the old location, so `undo-renames` puts it back. A file already in that folder adds no row. A file the grouping step already planned is not listed again. Running the same sort after that moves nothing.
 
+The plan stores that move as a path relative to the folder being sorted. Sorting an inbox while the library sits beside it writes a path that steps up out of the inbox. Apply follows that path, and undo puts the inbox photos and the library photos back.
+
 If the destination name is already taken, by a file on disk or by another row in this plan, that one file is skipped. Stderr says `Skipping <path>: destination already used`. The rest of the plan still runs. Apply still refuses to overwrite a file that did get a row.

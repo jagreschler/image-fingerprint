@@ -11,6 +11,17 @@ NAME = f"{GUID}-original.jpg"
 OTHER_NAME = f"{OTHER}-original.jpg"
 
 
+def test_a_library_beside_the_folder_steps_up(tmp_path: Path) -> None:
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    root = tmp_path / "library"
+    _place(root / "f" / NAME)
+    rows = _moves(inbox, root, ())
+    assert len(rows) == 1
+    assert rows[0].old_path == f"../library/f/{NAME}"
+    assert rows[0].new_path == rows[0].old_path
+
+
 def test_a_shallow_file_keeps_its_name(tmp_path: Path) -> None:
     root = tmp_path / "root"
     _place(root / "f" / NAME)
@@ -67,7 +78,14 @@ def _moves(
     planned: tuple[RenamePlanRow, ...],
 ) -> tuple[RenamePlanRow, ...]:
     command = PlanRootMoves()
-    return command.call(folder=str(folder), root=str(root), depth=2, planned=planned)
+    photos = tuple(sorted(str(path.resolve()) for path in root.rglob("*.jpg")))
+    return command.call(
+        folder=str(folder),
+        root=str(root),
+        depth=2,
+        planned=planned,
+        photos=photos,
+    )
 
 
 def _place(path: Path) -> None:

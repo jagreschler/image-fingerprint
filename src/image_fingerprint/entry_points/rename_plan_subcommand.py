@@ -12,6 +12,7 @@ from image_fingerprint.commands.write_rename_plan import WriteRenamePlan
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
 from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
+from image_fingerprint.queries.guid_jpegs_under import GuidJpegsUnder
 from image_fingerprint.value_objects.grouped_file import GroupedFile
 from image_fingerprint.value_objects.rename_plan_row import RenamePlanRow
 
@@ -45,13 +46,16 @@ def rename_plan_subcommand(
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
     depth: int | None = None
+    photos: tuple[str, ...] = ()
     if move_to is not None:
+        listed = GuidJpegsUnder()
+        photos = listed.call(root=move_to)
         chooser = ChooseGuidDepth()
         depth = chooser.call(
-            root=move_to,
             per_folder=per_folder,
             folder=folder,
             relative_paths=_paths_in_groups(files),
+            photos=photos,
         )
     planner = PlanRenames()
     rows = planner.call(
@@ -62,9 +66,15 @@ def rename_plan_subcommand(
         move_to=move_to,
         depth=depth,
     )
-    if move_to is not None and depth is not None:
+    if depth is not None:
         library = PlanRootMoves()
-        extra = library.call(folder=folder, root=move_to, depth=depth, planned=rows)
+        extra = library.call(
+            folder=folder,
+            root=move_to,
+            depth=depth,
+            planned=rows,
+            photos=photos,
+        )
         rows = rows + extra
     _write_plan(rows=rows, output_path=output_path, folder=folder, depth=depth)
     _print_summary(rows=rows, output_path=output_path)
