@@ -7,6 +7,7 @@ import pytest
 from image_fingerprint.commands.build_guid_folder_path import BuildGuidFolderPath
 from image_fingerprint.entry_points.register_file_subcommands import per_folder_value
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
+from image_fingerprint.queries.find_jpegs_with_guid_prefix import FindJpegsWithGuidPrefix
 from image_fingerprint.queries.guid_folder_depth import GuidFolderDepth
 
 EXAMPLE = "f1bd5a37-5273-4678-8829-1f6be7905a78"
@@ -63,10 +64,10 @@ def test_sixteen_library_photos_stay_at_depth_one(tmp_path: Path) -> None:
     root = tmp_path / "root"
     _library(root, 16)
     depth = ChooseGuidDepth().call(
-        root=str(root),
         per_folder=1,
         folder=str(tmp_path),
         relative_paths=(),
+        photos=FindJpegsWithGuidPrefix().call(root=str(root)),
     )
     assert depth == 1
 
@@ -75,10 +76,10 @@ def test_seventeen_library_photos_need_depth_two(tmp_path: Path) -> None:
     root = tmp_path / "root"
     _library(root, 17)
     depth = ChooseGuidDepth().call(
-        root=str(root),
         per_folder=1,
         folder=str(tmp_path),
         relative_paths=(),
+        photos=FindJpegsWithGuidPrefix().call(root=str(root)),
     )
     assert depth == 2
 

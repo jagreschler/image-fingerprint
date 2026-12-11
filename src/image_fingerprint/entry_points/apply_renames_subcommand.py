@@ -9,6 +9,7 @@ from image_fingerprint.commands.read_file_renames import ReadFileRenames
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.errors.rename_failed import RenameFailed
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
+from image_fingerprint.queries.find_jpegs_with_guid_prefix import FindJpegsWithGuidPrefix
 from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
 from image_fingerprint.queries.read_plan_depth import ReadPlanDepth
 from image_fingerprint.value_objects.file_rename import FileRename
@@ -75,12 +76,13 @@ def _moves(
         return renames
     depth = recorded
     if depth is None:
+        photos = FindJpegsWithGuidPrefix().call(root=root)
         chooser = ChooseGuidDepth()
         depth = chooser.call(
-            root=root,
             per_folder=per_folder,
             folder=folder,
             relative_paths=tuple(item.old_path for item in renames),
+            photos=photos,
         )
     planner = PlanGuidMoves()
     try:
