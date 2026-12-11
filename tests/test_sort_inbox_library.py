@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from image_fingerprint.entry_points.rename_plan_subcommand import rename_plan_subcommand
-from image_fingerprint.queries.guid_jpegs_under import GuidJpegsUnder
+from image_fingerprint.queries.find_jpegs_with_guid_prefix import FindJpegsWithGuidPrefix
 from tests.image_builders import save_checkerboard, save_flat_with_stripe
 
 
@@ -63,13 +63,13 @@ def test_rename_plan_lists_the_library_once(
     groups = tmp_path / "groups.csv"
     groups.write_text("group,path\n1,shot.jpg\n", encoding="utf-8")
     calls: list[str] = []
-    original = GuidJpegsUnder.call
+    original = FindJpegsWithGuidPrefix.call
 
-    def counted(self: GuidJpegsUnder, *, root: str) -> tuple[str, ...]:
+    def counted(self: FindJpegsWithGuidPrefix, *, root: str) -> tuple[str, ...]:
         calls.append(root)
         return original(self, root=root)
 
-    monkeypatch.setattr(GuidJpegsUnder, "call", counted)
+    monkeypatch.setattr(FindJpegsWithGuidPrefix, "call", counted)
     rename_plan_subcommand(
         groups_csv=str(groups),
         output=str(tmp_path / "plan.csv"),

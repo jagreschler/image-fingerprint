@@ -11,8 +11,8 @@ from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.commands.write_rename_plan import WriteRenamePlan
 from image_fingerprint.entry_points.chosen_folder import chosen_folder
 from image_fingerprint.queries.choose_guid_depth import ChooseGuidDepth
+from image_fingerprint.queries.find_jpegs_with_guid_prefix import FindJpegsWithGuidPrefix
 from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
-from image_fingerprint.queries.guid_jpegs_under import GuidJpegsUnder
 from image_fingerprint.value_objects.grouped_file import GroupedFile
 from image_fingerprint.value_objects.rename_plan_row import RenamePlanRow
 
@@ -48,7 +48,7 @@ def rename_plan_subcommand(
     depth: int | None = None
     photos: tuple[str, ...] = ()
     if move_to is not None:
-        listed = GuidJpegsUnder()
+        listed = FindJpegsWithGuidPrefix()
         photos = listed.call(root=move_to)
         chooser = ChooseGuidDepth()
         depth = chooser.call(

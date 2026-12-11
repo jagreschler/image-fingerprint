@@ -4,7 +4,7 @@ from image_fingerprint.commands.list_jpeg_files import ListJpegFiles
 from image_fingerprint.commands.read_filename_guid import ReadFilenameGuid
 
 
-class GuidJpegsUnder:
+class FindJpegsWithGuidPrefix:
     def call(self, *, root: str) -> tuple[str, ...]:
         lister = ListJpegFiles()
         try:
