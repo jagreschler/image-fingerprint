@@ -15,8 +15,9 @@ class CollectGroupRows:
         group: int,
         named: tuple[tuple[GroupedFile, str], ...],
         reserved: set[str],
+        depth: int | None,
     ) -> tuple[RenamePlanRow, ...]:
-        leaving = self._leaving(folder=folder, move_to=move_to, named=named)
+        leaving = self._leaving(folder=folder, move_to=move_to, named=named, depth=depth)
         if self._blocked(folder=folder, named=named, leaving=leaving, reserved=reserved):
             print(f"Skipping group {group}: name already used", file=sys.stderr)
             return ()
@@ -33,6 +34,7 @@ class CollectGroupRows:
         folder: str,
         move_to: str | None,
         named: tuple[tuple[GroupedFile, str], ...],
+        depth: int | None,
     ) -> tuple[tuple[GroupedFile, str], ...]:
         checker = FileAlreadyPlaced()
         moving = []
@@ -42,6 +44,7 @@ class CollectGroupRows:
                 move_to=move_to,
                 member_path=member.path,
                 new_path=new_path,
+                depth=depth,
             )
             if not placed:
                 moving.append((member, new_path))

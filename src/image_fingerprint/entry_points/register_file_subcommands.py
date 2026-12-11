@@ -1,5 +1,18 @@
 import argparse
 
+from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
+
+
+def per_folder_value(text: str) -> int:
+    message = "--per-folder must be a whole number of at least 1"
+    try:
+        number = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(message) from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(message)
+    return number
+
 
 def register_file_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
     rename_plan_parser = subcommands.add_parser(
@@ -21,7 +34,13 @@ def register_file_subcommands(*, subcommands: argparse._SubParsersAction) -> Non
     )
     rename_plan_parser.add_argument(
         "--move-to",
-        help="Check names in ROOT/<first GUID character>/ and move a taken edited time forward.",
+        help="Check names in the GUID-prefix folders under ROOT and move a taken edited time forward.",
+    )
+    rename_plan_parser.add_argument(
+        "--per-folder",
+        type=per_folder_value,
+        default=DEFAULT_PER_FOLDER,
+        help="How many photos belong in one GUID folder. The default is 100.",
     )
     apply_parser = subcommands.add_parser(
         "apply-renames",
@@ -42,7 +61,13 @@ def register_file_subcommands(*, subcommands: argparse._SubParsersAction) -> Non
     )
     apply_parser.add_argument(
         "--move-to",
-        help="Also move each renamed file into ROOT/<first GUID character>/.",
+        help="Also move each renamed file into the GUID-prefix folders under ROOT.",
+    )
+    apply_parser.add_argument(
+        "--per-folder",
+        type=per_folder_value,
+        default=DEFAULT_PER_FOLDER,
+        help="How many photos belong in one GUID folder. The default is 100.",
     )
     repair_parser = subcommands.add_parser(
         "repair",

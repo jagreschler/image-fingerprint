@@ -11,11 +11,12 @@ class PlanGuidMoves:
         folder: str,
         root: str,
         renames: tuple[FileRename, ...],
+        depth: int,
     ) -> tuple[FileRename, ...]:
         builder = BuildGuidFolderPath()
         placed = []
         for rename in renames:
             source = str((Path(folder) / rename.old_path).resolve())
-            destination = builder.call(root=root, filename=rename.new_path)
+            destination = builder.call(root=root, filename=rename.new_path, depth=depth)
             placed.append(FileRename(old_path=source, new_path=destination))
         return tuple(placed)

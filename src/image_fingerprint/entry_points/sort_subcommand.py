@@ -9,6 +9,7 @@ from image_fingerprint.entry_points.group_subcommand import group_subcommand
 from image_fingerprint.entry_points.rename_plan_subcommand import (
     rename_plan_subcommand,
 )
+from image_fingerprint.queries.guid_folder_depth import DEFAULT_PER_FOLDER
 
 
 def sort_subcommand(
@@ -16,6 +17,7 @@ def sort_subcommand(
     folders: tuple[str, ...],
     threshold: int,
     move_to: str | None = None,
+    per_folder: int = DEFAULT_PER_FOLDER,
     now: datetime | None = None,
 ) -> None:
     namer = BuildTimestampedPath()
@@ -33,6 +35,7 @@ def sort_subcommand(
         groups_csv=groups_path,
         output=plan_path,
         move_to=move_to,
+        per_folder=per_folder,
         now=moment,
     )
     reader = ReadFileRenames()
@@ -43,5 +46,6 @@ def sort_subcommand(
         plan_path=plan_path,
         undo_path=undo_path,
         move_to=move_to,
+        per_folder=per_folder,
         now=moment,
     )

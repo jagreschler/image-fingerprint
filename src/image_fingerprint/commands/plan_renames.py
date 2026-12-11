@@ -22,6 +22,7 @@ class PlanRenames:
         new_guid: NewUuid4,
         modified_time: ReadModifiedTime,
         move_to: str | None = None,
+        depth: int | None,
     ) -> tuple[RenamePlanRow, ...]:
         grouped: dict[int, list[GroupedFile]] = {}
         for item in files:
@@ -42,6 +43,7 @@ class PlanRenames:
                 reserved=reserved,
                 move_to=move_to,
                 taken=destinations,
+                depth=depth,
             )
             rows.extend(planned)
             for row in planned:
@@ -51,6 +53,7 @@ class PlanRenames:
                     move_to=move_to,
                     new_path=row.new_path,
                     destinations=destinations,
+                    depth=depth,
                 )
         return tuple(rows)
 
@@ -65,6 +68,7 @@ class PlanRenames:
         reserved: set[str],
         move_to: str | None,
         taken: set[str],
+        depth: int | None,
     ) -> tuple[RenamePlanRow, ...]:
         try:
             times = self._times(
@@ -85,6 +89,7 @@ class PlanRenames:
             move_to=move_to,
             named=named,
             taken=taken,
+            depth=depth,
         )
         collector = CollectGroupRows()
         return collector.call(
@@ -93,6 +98,7 @@ class PlanRenames:
             group=group,
             named=named,
             reserved=reserved,
+            depth=depth,
         )
 
     def _remember_destination(
@@ -102,12 +108,14 @@ class PlanRenames:
         move_to: str | None,
         new_path: str,
         destinations: set[str],
+        depth: int | None,
     ) -> None:
         locator = BuildRenameDestination()
         destination = locator.call(
             folder=folder,
             move_to=move_to,
             relative_path=new_path,
+            depth=depth,
         )
         destinations.add(destination)
 
