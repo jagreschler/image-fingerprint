@@ -202,4 +202,12 @@ Jason's library has about 14,000 photos. One folder per first GUID character put
 
 The depth is the smallest d, starting at 1, where the number of photos that will be under ROOT, divided by 16 to the power d, is at most `--per-folder`. Those photos are the GUID-named JPEGs already under ROOT, plus every photo in this run that belongs to a group of two or more and is not already one of those. The default limit is 100, so depth 1 holds up to 1,600 photos, depth 2 up to 25,600, and depth 3 up to 409,600. `GuidFolderDepth` is that rule. It is not a table of sizes.
 
-The plan checks names in the folder the file will actually land in. A taken edited name still moves forward one second. Apply still refuses to overwrite a file. The plan records the depth, and apply uses that recorded depth, so the folders match the ones the plan checked. A file whose full path is already the destination stays out of the plan. Running the same sort again moves nothing. A group of one photo is still not renamed, so a photo that already sits under ROOT and is not in a planned group stays where it is.
+The plan checks names in the folder the file will actually land in. A taken edited name still moves forward one second. Apply still refuses to overwrite a file. The plan records the depth, and apply uses that recorded depth, so the folders match the ones the plan checked. A file whose full path is already the destination stays out of the plan. Running the same sort again moves nothing. A group of one photo is still not renamed.
+
+## 2026-12-11 — Photos already in the library move to the shared depth
+
+The depth rule left Jason's existing library at `ROOT/<first character>/`. Those photos are often one of a kind, so the rename plan never listed them, and the crowded folders stayed crowded.
+
+`rename-plan --move-to ROOT` and `sort --move-to ROOT` now walk `ROOT` after the grouping plan. Each GUID-named JPEG whose folder is not the depth folder gets a plan row. The filename stays the same. Apply moves it, and the undo CSV records the old location, so `undo-renames` puts it back. A file already in that folder adds no row. A file the grouping step already planned is not listed again. Running the same sort after that moves nothing.
+
+If the destination name is already taken, by a file on disk or by another row in this plan, that one file is skipped. Stderr says `Skipping <path>: destination already used`. The rest of the plan still runs. Apply still refuses to overwrite a file that did get a row.

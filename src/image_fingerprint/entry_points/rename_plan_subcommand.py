@@ -5,6 +5,7 @@ from pathlib import Path
 from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.plan_renames import PlanRenames
+from image_fingerprint.commands.plan_root_moves import PlanRootMoves
 from image_fingerprint.commands.read_groups_csv import ReadGroupsCsv
 from image_fingerprint.commands.read_modified_time import ReadModifiedTime
 from image_fingerprint.commands.write_rename_plan import WriteRenamePlan
@@ -61,6 +62,10 @@ def rename_plan_subcommand(
         move_to=move_to,
         depth=depth,
     )
+    if move_to is not None and depth is not None:
+        library = PlanRootMoves()
+        extra = library.call(folder=folder, root=move_to, depth=depth, planned=rows)
+        rows = rows + extra
     _write_plan(rows=rows, output_path=output_path, folder=folder, depth=depth)
     _print_summary(rows=rows, output_path=output_path)
 
