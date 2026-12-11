@@ -62,20 +62,20 @@ pytest
 
 ### Commands
 
-- `image-fingerprint --version` prints the installed package version.
-- `image-fingerprint --help` shows the command options.
-- `image-fingerprint overlaps` prints which folders share likely-duplicate photos, using only hashes already in the cache. It does not rename or change any photo.
-- `image-fingerprint duplicate-report` writes those same pairs to one HTML page, with the original photos side by side, and does not copy or change any photo.
-- `image-fingerprint forget PATH` removes cached fingerprints for photos inside that folder and leaves the files on disk.
-- `image-fingerprint prune FOLDER` removes cached fingerprints whose files are no longer on disk and leaves every row whose file is still there.
-- `image-fingerprint fingerprint PATH` prints one image's hash.
-- `image-fingerprint compare PATH_A PATH_B` prints a line such as `distance 3: same picture`.
-- `image-fingerprint group FOLDER [FOLDER ...]` prints a line such as `12 photos in 9 groups -> groups-2026-12-09-17-19-00.csv`.
-- `image-fingerprint rename-plan GROUPS_CSV` prints a line such as `5 files to rename in 2 groups -> plan-2026-12-09-17-19-00.csv`.
-- `image-fingerprint apply-renames PLAN_CSV` prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
-- `image-fingerprint undo-renames UNDO_CSV` prints a line such as `Restored 5 files`.
-- `image-fingerprint sort FOLDER [FOLDER ...]` runs group, then rename-plan, then apply-renames. It writes the groups, plan, and undo CSVs. If the plan is empty, nothing is renamed. With `--move-to`, each renamed file goes into GUID-prefix folders at one depth, and a GUID-named JPEG already under `ROOT` moves there too.
-- `image-fingerprint repair REPAIR_CSV` appends a missing JPEG end marker to the files listed in that CSV. It prints a line such as `Repaired 2 files, 1 already fine`.
+- `image-fingerprint --version` prints the version that is installed.
+- `image-fingerprint --help` prints a short description of the command and the options it accepts.
+- `image-fingerprint fingerprint PATH` prints the fingerprint of one picture.
+- `image-fingerprint forget FOLDER` removes cached fingerprints for photos in that folder and leaves the photo files on disk.
+- `image-fingerprint prune FOLDER` removes cached fingerprints whose files are gone and keeps every fingerprint whose file is still there.
+- `image-fingerprint compare PATH_A PATH_B` prints how far apart two pictures look and whether they count as the same picture. It prints a line such as `distance 3: same picture`.
+- `image-fingerprint group FOLDER [FOLDER ...]` writes a list of photos that look alike and leaves every photo where it is. It prints a line such as `12 photos in 9 groups -> groups-2026-12-09-17-19-00.csv`.
+- `image-fingerprint overlaps` prints which folders share photos that look alike, using only fingerprints already saved, and leaves every photo unchanged.
+- `image-fingerprint duplicate-report` writes a web page that shows each pair of photos that look alike side by side, using saved fingerprints, and leaves every photo unchanged.
+- `image-fingerprint sort FOLDER [FOLDER ...]` runs group, rename-plan, and apply-renames in one step, writes the groups, plan, and undo CSVs, and with `--move-to` moves the renamed photos into GUID folders. It prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
+- `image-fingerprint rename-plan GROUPS_CSV` writes a preview of the new names and leaves every photo where it is. It prints a line such as `5 files to rename in 2 groups -> plan-2026-12-09-17-19-00.csv`.
+- `image-fingerprint apply-renames PLAN_CSV` renames the files in that plan and writes a file that can put them back. It prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
+- `image-fingerprint repair REPAIR_CSV` adds the missing JPEG ending to each listed file that needs it. It prints a line such as `Repaired 2 files, 1 already fine`.
+- `image-fingerprint undo-renames UNDO_CSV` puts each renamed file back in its old name and place. It prints a line such as `Restored 5 files`.
 
 ### Options
 
