@@ -219,3 +219,9 @@ If the destination name is already taken, by a file on disk or by another row in
 The folders already say what role each file plays. A reader still had to open the tree to learn which of those roles this project uses.
 
 `docs/design-patterns.md` is that list. Each entry says what the role is for here, and names one to three files that play it. A role is listed only when the code has it. `docs/features.md` links to the page.
+
+## 2026-12-12 — A release sync does not publish another pre-release
+
+Copying the weekly release merge from `main` back onto `develop` keeps the subject `Merge pull request #36 from jagreschler/develop`. The tag job read 36 from that subject and compared it with version 0.35.0. The job failed. The same reading can publish a stray pre-release.
+
+A pre-release is published only when a feature pull request is merged into `develop`. The number comes from that merge event, and the tag is placed on the merge commit. A push that only brings `main` and `develop` back together does nothing. A commit that already has a version tag is left alone. Merging `develop` into `main` still promotes that version to the full release.
