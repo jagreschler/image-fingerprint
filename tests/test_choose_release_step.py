@@ -5,8 +5,14 @@ RELEASE_SUBJECT = "Merge pull request #36 from jagreschler/develop"
 FEATURE_SUBJECT = "Merge pull request #37 from jagreschler/IMF-37-skip-release-sync-tagging"
 
 
-def test_a_release_merge_synced_onto_develop_is_skipped() -> None:
-    step = _step(event="push", base="develop", subject=RELEASE_SUBJECT)
+def test_a_pull_request_from_main_into_develop_is_skipped() -> None:
+    step = _step(
+        event="pull_request",
+        base="develop",
+        merged=True,
+        head="main",
+        subject="Merge pull request #38 from jagreschler/main",
+    )
     assert step == "skip"
 
 
@@ -47,28 +53,6 @@ def test_a_closed_pull_request_that_was_not_merged_is_skipped() -> None:
         subject=FEATURE_SUBJECT,
     )
     assert step == "skip"
-
-
-def test_main_prints_skip_for_the_release_sync(capsys) -> None:
-    exit_code = main(
-        [
-            "--event",
-            "push",
-            "--base",
-            "develop",
-            "--merged",
-            "false",
-            "--head",
-            "",
-            "--subject",
-            RELEASE_SUBJECT,
-            "--tags",
-            "",
-        ]
-    )
-    captured = capsys.readouterr()
-    assert exit_code == 0
-    assert captured.out == "skip\n"
 
 
 def test_main_prints_pre_release_for_a_feature_merge(capsys) -> None:

@@ -17,7 +17,7 @@ class ChooseReleaseStep:
     ) -> str:
         if self._tagged(tags):
             return "skip"
-        if event == "pull_request" and merged and base == "develop" and head != "develop":
+        if event == "pull_request" and merged and base == "develop" and head != "main":
             return "pre-release"
         if event == "push" and base == "main":
             number = ReadMergePullRequest(subject=subject).call()
