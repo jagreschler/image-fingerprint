@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
+from image_fingerprint.commands.handle_empty_files import HandleEmptyFiles
 from image_fingerprint.commands.new_uuid4 import NewUuid4
 from image_fingerprint.commands.plan_renames import PlanRenames
 from image_fingerprint.commands.plan_root_moves import PlanRootMoves
@@ -25,6 +26,8 @@ def rename_plan_subcommand(
     move_to: str | None = None,
     per_folder: int = DEFAULT_PER_FOLDER,
     now: datetime | None = None,
+    delete_empty: bool = False,
+    scan_empty: bool = True,
 ) -> None:
     namer = BuildTimestampedPath()
     output_path = namer.call(kind="plan", given=output, now=now, suffix=".csv")
@@ -45,6 +48,11 @@ def rename_plan_subcommand(
     if not Path(folder).is_dir():
         print(f"No such folder: {folder}", file=sys.stderr)
         raise SystemExit(1) from None
+    if scan_empty:
+        HandleEmptyFiles().call(
+            roots=_empty_roots(folder=folder, move_to=move_to),
+            delete=delete_empty,
+        )
     depth: int | None = None
     photos: tuple[str, ...] = ()
     if move_to is not None:
@@ -78,6 +86,14 @@ def rename_plan_subcommand(
         rows = rows + extra
     _write_plan(rows=rows, output_path=output_path, folder=folder, depth=depth)
     _print_summary(rows=rows, output_path=output_path)
+
+
+def _empty_roots(*, folder: str, move_to: str | None) -> tuple[str, ...]:
+    if move_to is None:
+        return (folder,)
+    if Path(move_to).resolve() == Path(folder).resolve():
+        return (folder,)
+    return (folder, move_to)
 
 
 def _paths_in_groups(files: tuple[GroupedFile, ...]) -> tuple[str, ...]:
