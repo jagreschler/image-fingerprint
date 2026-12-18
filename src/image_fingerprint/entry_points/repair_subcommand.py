@@ -21,8 +21,13 @@ def repair_subcommand(*, repair_csv: str, folder: str | None = None) -> None:
         print(f"No such folder: {stored}", file=sys.stderr)
         raise SystemExit(1) from None
     command = RepairEndMarker()
-    repaired, already_fine, missing = command.call(folder=stored, paths=paths)
-    for relative in missing:
+    result = command.call(folder=stored, paths=paths)
+    for relative in result.missing:
         print(f"Missing file: {relative}", file=sys.stderr)
-    repaired_word = "file" if repaired == 1 else "files"
-    print(f"Repaired {repaired} {repaired_word}, {already_fine} already fine")
+    for relative in result.unreadable:
+        print(f"Can't read: {relative}", file=sys.stderr)
+    repaired_word = "file" if result.repaired == 1 else "files"
+    summary = f"Repaired {result.repaired} {repaired_word}, {result.already_fine} already fine"
+    if result.unreadable:
+        summary = f"{summary}, {len(result.unreadable)} unreadable"
+    print(summary)

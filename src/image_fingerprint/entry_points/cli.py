@@ -60,6 +60,7 @@ def _main() -> None:
             folders=tuple(arguments.folders),
             output=arguments.output,
             threshold=arguments.threshold,
+            delete_empty=arguments.delete_empty,
         )
         return
     if arguments.command == "overlaps":
@@ -81,6 +82,7 @@ def _main() -> None:
             output=arguments.output,
             move_to=arguments.move_to,
             per_folder=arguments.per_folder,
+            delete_empty=arguments.delete_empty,
         )
         return
     if arguments.command == "apply-renames":
@@ -98,6 +100,7 @@ def _main() -> None:
             threshold=arguments.threshold,
             move_to=arguments.move_to,
             per_folder=arguments.per_folder,
+            delete_empty=arguments.delete_empty,
         )
         return
     if arguments.command == "repair":

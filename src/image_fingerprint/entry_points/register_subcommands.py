@@ -72,6 +72,7 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
+    _add_delete_empty(group_parser)
     overlaps_parser = subcommands.add_parser(
         "overlaps",
         help="List folders that share likely-duplicate photos from the cache.",
@@ -122,4 +123,13 @@ def register_subcommands(*, subcommands: argparse._SubParsersAction) -> None:
         default=DEFAULT_THRESHOLD,
         help="Maximum differing bits that still count as the same picture.",
     )
+    _add_delete_empty(sort_parser)
     register_file_subcommands(subcommands=subcommands)
+
+
+def _add_delete_empty(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--delete-empty",
+        action="store_true",
+        help="Delete 0-byte files under each scanned folder.",
+    )

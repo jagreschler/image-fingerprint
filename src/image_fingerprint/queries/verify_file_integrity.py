@@ -27,7 +27,10 @@ class VerifyFileIntegrity:
         missing: list[str] = []
         total = len(paths)
         for index, relative in enumerate(paths, start=1):
-            needs_repair = checker.call(path=root / relative)
+            try:
+                needs_repair = checker.call(path=root / relative)
+            except OSError:
+                needs_repair = False
             if needs_repair:
                 missing.append(relative)
             progress.draw(done=index, total=total, cached=None)

@@ -74,7 +74,7 @@ pytest
 - `image-fingerprint sort FOLDER [FOLDER ...]` runs group, rename-plan, and apply-renames in one step, writes the groups, plan, and undo CSVs, and with `--move-to` moves the renamed photos into GUID folders. It prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
 - `image-fingerprint rename-plan GROUPS_CSV` writes a preview of the new names and leaves every photo where it is. It prints a line such as `5 files to rename in 2 groups -> plan-2026-12-09-17-19-00.csv`.
 - `image-fingerprint apply-renames PLAN_CSV` renames the files in that plan and writes a file that can put them back. It prints a line such as `Renamed 5 files -> undo: undo-2026-12-09-17-19-00.csv`.
-- `image-fingerprint repair REPAIR_CSV` adds the missing JPEG ending to each listed file that needs it. It prints a line such as `Repaired 2 files, 1 already fine`.
+- `image-fingerprint repair REPAIR_CSV` adds the missing JPEG ending to each listed file that needs it. A file it cannot read is printed as `Can't read: photo.jpg` and counted on its own. It prints a line such as `Repaired 2 files, 1 already fine`, or `Repaired 2 files, 1 already fine, 1 unreadable` when a file could not be read.
 - `image-fingerprint undo-renames UNDO_CSV` puts each renamed file back in its old name and place. It prints a line such as `Restored 5 files`.
 
 ### Options
@@ -85,6 +85,7 @@ pytest
 - `--per-folder N` sets how many photos belong in one folder, for sort, rename-plan, and apply-renames. The default is 100. The depth is the smallest one, starting at 1, where the photos that will be under `ROOT`, divided by 16 to that power, is at most N. That keeps depth 1 up to 1,600 photos and depth 2 up to 25,600.
 - `--output PATH` writes the groups CSV, the rename plan, or the duplicate-report HTML to that path instead of the timestamped name.
 - `--undo PATH` writes the undo CSV to that path instead of `undo-<timestamp>.csv`.
+- `--delete-empty` deletes 0-byte files under each folder that group, sort, or rename-plan scans, and prints how many it deleted. Without it, those commands print `find <folder> -size 0 -print -delete` when an empty file is there and leave the file on disk.
 
 ## Glossary
 

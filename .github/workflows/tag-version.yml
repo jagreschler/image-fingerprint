@@ -1,9 +1,12 @@
 name: Tag version
 
 on:
-  push:
+  pull_request:
+    types: [closed]
     branches:
       - develop
+  push:
+    branches:
       - main
 
 permissions:
@@ -12,10 +15,15 @@ permissions:
 
 jobs:
   tag:
+    if: github.event_name == 'push' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7
@@ -26,55 +34,61 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: .
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref || github.ref_name }}
+          MERGED: ${{ github.event.pull_request.merged && 'true' || 'false' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
           subject="$(git log -1 --pretty=%s)"
-          python -m scripts.commands.read_merge_pull_request --subject "$subject" > merge.env
-          if [ ! -s merge.env ]; then
-            echo "This commit is not a merged pull request"
+          tags="$(git tag --points-at HEAD | tr '\n' ' ')"
+          target="$(git rev-parse HEAD)"
+          step="$(python -m scripts.commands.choose_release_step \
+            --event "$EVENT_NAME" \
+            --base "$BASE_REF" \
+            --merged "$MERGED" \
+            --head "${HEAD_REF}" \
+            --subject "$subject" \
+            --tags "$tags")"
+          if [ "$step" = "skip" ]; then
+            echo "Nothing to publish"
             exit 0
           fi
-          set -a
-          . ./merge.env
-          set +a
           version="$(python -m scripts.commands.read_project_version)"
           tag="v${version}"
-          release_exists=0
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            release_exists=1
-          fi
-          if [ "$GITHUB_REF_NAME" = "main" ]; then
+          if [ "$step" = "full-release" ]; then
             notes_file="$(mktemp)"
             previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --exclude-drafts --limit 20 --json tagName --jq "[.[] | select(.tagName != \"$tag\")][0].tagName // empty")"
             if [ -n "$previous" ]; then
-              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f previous_tag_name="$previous" --jq .body > "$notes_file"
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$target" -f previous_tag_name="$previous" --jq .body > "$notes_file"
             else
-              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --jq .body > "$notes_file"
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$target" --jq .body > "$notes_file"
             fi
-            if [ "$release_exists" -eq 1 ]; then
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --notes-file "$notes_file"
               echo "Promoted ${tag}"
               exit 0
             fi
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --notes-file "$notes_file"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$target" --latest --notes-file "$notes_file"
             exit 0
           fi
-          if [ "$version" != "0.${NUMBER}.0" ]; then
-            echo "pyproject.toml version ${version} does not match pull request ${NUMBER}"
+          if [ "$version" != "0.${PR_NUMBER}.0" ]; then
+            echo "pyproject.toml version ${version} does not match pull request ${PR_NUMBER}"
             exit 1
           fi
           if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
             echo "Tag ${tag} already exists"
             exit 0
           fi
-          gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body > pull-request.json
+          gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body > pull-request.json
           python -m scripts.commands.build_prerelease_notes \
             --pull-request pull-request.json \
-            --number "$NUMBER" \
+            --number "$PR_NUMBER" \
             > notes.md
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
+            --target "$target" \
             --prerelease \
             --latest=false \
             --notes-file notes.md
