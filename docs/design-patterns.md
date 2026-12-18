@@ -24,7 +24,7 @@ A value object is a small frozen record passed from one command to another. It h
 
 - `src/image_fingerprint/value_objects/file_rename.py`
 - `src/image_fingerprint/value_objects/rename_plan_row.py`
-- `src/image_fingerprint/value_objects/folder_prefix.py`
+- `src/image_fingerprint/value_objects/repair_result.py`
 
 ## Repository
 

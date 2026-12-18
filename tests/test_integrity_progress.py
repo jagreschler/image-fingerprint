@@ -13,13 +13,28 @@ from tests.tty_stream import TtyStream
 WHEN = datetime(2026, 12, 10, 4, 30, 0)
 
 
-def test_a_short_jpeg_needs_repair_and_an_unreadable_file_does_not(tmp_path: Path) -> None:
+def test_a_short_jpeg_needs_repair_and_a_missing_file_raises(tmp_path: Path) -> None:
     whole = save_checkerboard(tmp_path / "whole.jpg", size=32)
     short = save_truncated_jpeg(tmp_path / "short.jpg")
     checker = NeedsEndMarkerRepair()
     assert checker.call(path=short) is True
     assert checker.call(path=whole) is False
-    assert checker.call(path=tmp_path / "gone.jpg") is False
+    with pytest.raises(OSError):
+        checker.call(path=tmp_path / "gone.jpg")
+
+
+def test_an_unreadable_file_stays_off_the_integrity_list(tmp_path: Path) -> None:
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    save_truncated_jpeg(folder / "short.jpg")
+    stream = TtyStream(tty=False)
+    missing = VerifyFileIntegrity().call(
+        folder=str(folder),
+        paths=("short.jpg", "gone.jpg"),
+        stream=stream,
+    )
+    assert missing == ("short.jpg",)
+    assert stream.getvalue() == ""
 
 
 def test_a_tty_shows_the_final_integrity_count(tmp_path: Path) -> None:
