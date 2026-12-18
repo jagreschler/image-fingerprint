@@ -164,7 +164,7 @@ Comparing every cached photo with every other one does not scale. About 50,000 p
 
 After the photos are fingerprinted, `group` reads the last two bytes of each one. `sort` does the same check, because it calls `group`. On a large folder that read sat at a blank terminal. It now writes one line to stderr: `Verifying file integrity 1,234 of 17,906`.
 
-That line is drawn by `CountProgress`, the same presenter fingerprinting uses. The caller passes `label` and `cached`. Neither has a default. Fingerprinting passes `Fingerprinting` and the cache count, so its line stays `Fingerprinting 1,234 of 50,000 (980 from cache)`. The integrity check passes `cached=None`, so the parenthetical is left off. Each file is read by `NeedsEndMarkerRepair`, which is true when the file is shorter than two bytes or does not end with `FF D9`. An unreadable file is false, because appending a marker cannot fix it, and it is left off the repair list. The line is written only on a terminal, redraws wait a tenth of a second, the last file is always shown, and the line ends with a newline. The repair list is unchanged: a short JPEG is still written to `needs-repair-<timestamp>.csv`, and a folder that is already fine still prints nothing extra.
+That line is drawn by `CountProgress`, the same presenter fingerprinting uses. The caller passes `label` and `cached`. Neither has a default. Fingerprinting passes `Fingerprinting` and the cache count, so its line stays `Fingerprinting 1,234 of 50,000 (980 from cache)`. The integrity check passes `cached=None`, so the parenthetical is left off. Each file is read by `NeedsEndMarkerRepair`, which is true when the file is shorter than two bytes or does not end with `FF D9`. An unreadable file raises `OSError`. The integrity check catches that and leaves the file off the repair list, because appending a marker cannot fix it. The line is written only on a terminal, redraws wait a tenth of a second, the last file is always shown, and the line ends with a newline. The repair list is unchanged: a short JPEG is still written to `needs-repair-<timestamp>.csv`, and a folder that is already fine still prints nothing extra.
 
 ## 2026-12-10 — A duplicate report is one HTML page
 
@@ -225,3 +225,11 @@ The folders already say what role each file plays. A reader still had to open th
 Copying the weekly release merge from `main` back onto `develop` keeps the subject `Merge pull request #36 from jagreschler/develop`. The tag job read 36 from that subject and compared it with version 0.35.0. The job failed. The same reading can publish a stray pre-release.
 
 A pre-release is published only when a feature pull request is merged into `develop`. The number comes from that merge event, and the tag is placed on the merge commit. A push that only brings `main` and `develop` back together does nothing. A commit that already has a version tag is left alone. Merging `develop` into `main` still promotes that version to the full release.
+
+## 2026-12-18 — Repair reports a file it cannot read
+
+`repair` asked whether a listed file needed `FF D9`. When the file could not be opened, that check answered no, and `repair` counted the file as already fine. A permission error looked the same as a file that already ended correctly.
+
+`NeedsEndMarkerRepair` now lets `OSError` through. `repair` catches it for that one path, prints `Can't read: <path>` on stderr, and records the path as unreadable. The other files in the CSV are still repaired. The summary stays `Repaired X files, Y already fine` when every listed file could be read. When one could not, it adds `, Z unreadable`. A missing file is still `Missing file: <path>`, and it stays on the missing list.
+
+`group` and `sort` still leave an unreadable file off the repair list. `VerifyFileIntegrity` catches the same `OSError` and moves on.
