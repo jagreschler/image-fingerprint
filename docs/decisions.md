@@ -232,7 +232,7 @@ A folder scan used to treat a 0-byte JPEG like any other file that is not a pict
 
 `group`, `sort`, and `rename-plan` walk the folders they are given. `sort` also walks `--move-to` when that library is a different folder. Each of those roots is checked for files whose size is 0. A 0-byte file is left out of fingerprinting, grouping, and the repair list. A non-empty file that is not a picture is still `Skipping, not an image`.
 
-When a scanned root has an empty file, the command prints one ready-to-run line: `find <root> -size 0 -print -delete`. The path is quoted, so a folder name with a space is safe to paste. `--delete-empty` deletes those 0-byte files instead, prints how many were deleted in that root, and does not print the `find` line. A file with any bytes is left in place. Running the command again when no empty files remain changes nothing and prints nothing about them.
+When a scanned root has an empty file, the command prints how many it found, then one ready-to-run line: `find <root> -size 0 -print -delete`. The path is quoted, so a folder name with a space is safe to paste. `--delete-empty` deletes those 0-byte files instead, prints how many were deleted in that root, and does not print the `find` line. A file with any bytes is left in place. Running the command again when no empty files remain changes nothing and prints nothing about them.
 
 `overlaps` and `duplicate-report` read saved fingerprints. Empty files are reported by the commands that walk a folder: `group`, `sort`, and `rename-plan`.
 

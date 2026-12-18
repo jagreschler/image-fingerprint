@@ -33,11 +33,11 @@ def group_subcommand(
     base = parent.call(folders=folders)
     lister = CollectJpegPaths()
     try:
-        HandleEmptyFiles().call(roots=folders, delete=delete_empty)
         paths = lister.call(folders=folders, base=base)
     except FileNotFoundError as error:
         print(f"No such folder: {error}", file=sys.stderr)
         raise SystemExit(1) from None
+    HandleEmptyFiles().call(roots=folders, delete=delete_empty)
     collector = CollectPhotoFingerprints()
     photos = collector.call(folder=base, paths=paths)
     grouper = GroupPhotos()

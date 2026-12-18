@@ -23,6 +23,6 @@ class HandleEmptyFiles:
                 continue
             if delete:
                 count = deleter.call(root=root, paths=found.paths)
-                presenter.call(root=root, deleted=count)
+                presenter.call(root=root, found=len(found.paths), deleted=count)
                 continue
-            presenter.call(root=root, deleted=None)
+            presenter.call(root=root, found=len(found.paths), deleted=None)

@@ -38,7 +38,7 @@ def test_empty_files_are_reported_apart_from_non_images(
     )
     captured = capsys.readouterr()
     command = f"find {shlex.quote(str(folder))} -size 0 -print -delete"
-    assert command in captured.out
+    assert f"Found 1 empty file in {folder}:\n{command}" in captured.out
     assert "Skipping, not an image: notes.jpg" in captured.err
     assert "empty.jpg" not in captured.err
     listed = [row["path"] for row in read_groups(tmp_path / "groups-2026-12-17-12-00-00.csv")]
@@ -131,7 +131,7 @@ def test_rename_plan_prints_the_find_command_and_leaves_the_file(
     rename_plan_subcommand(groups_csv=str(csv_path), now=WHEN)
     captured = capsys.readouterr()
     command = f"find {shlex.quote(str(folder))} -size 0 -print -delete"
-    assert command in captured.out
+    assert f"Found 1 empty file in {folder}:\n{command}" in captured.out
     assert empty.is_file()
     assert empty.stat().st_size == 0
 
