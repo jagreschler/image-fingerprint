@@ -226,6 +226,16 @@ Copying the weekly release merge from `main` back onto `develop` keeps the subje
 
 A pre-release is published only when a feature pull request is merged into `develop`. The number comes from that merge event, and the tag is placed on the merge commit. A push that only brings `main` and `develop` back together does nothing. A commit that already has a version tag is left alone. Merging `develop` into `main` still promotes that version to the full release.
 
+## 2026-12-17 — A 0-byte file is reported on its own
+
+A folder scan used to treat a 0-byte JPEG like any other file that is not a picture. `group` printed `Skipping, not an image` for it. An empty file is not a broken picture, and appending a JPEG end marker cannot fix it, so it does not belong in the repair CSV.
+
+`group`, `sort`, and `rename-plan` walk the folders they are given. `sort` also walks `--move-to` when that library is a different folder. Each of those roots is checked for files whose size is 0. A 0-byte file is left out of fingerprinting, grouping, and the repair list. A non-empty file that is not a picture is still `Skipping, not an image`.
+
+When a scanned root has an empty file, the command prints how many it found, then one ready-to-run line: `find <root> -size 0 -print -delete`. The path is quoted, so a folder name with a space is safe to paste. `--delete-empty` deletes those 0-byte files instead, prints how many were deleted in that root, and does not print the `find` line. A file with any bytes is left in place. Running the command again when no empty files remain changes nothing and prints nothing about them.
+
+`overlaps` and `duplicate-report` read saved fingerprints. Empty files are reported by the commands that walk a folder: `group`, `sort`, and `rename-plan`.
+
 ## 2026-12-18 — Repair reports a file it cannot read
 
 `repair` asked whether a listed file needed `FF D9`. When the file could not be opened, that check answered no, and `repair` counted the file as already fine. A permission error looked the same as a file that already ended correctly.

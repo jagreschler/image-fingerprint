@@ -5,6 +5,7 @@ from typing import TextIO
 
 from image_fingerprint.commands.build_timestamped_path import BuildTimestampedPath
 from image_fingerprint.commands.collect_jpeg_paths import CollectJpegPaths
+from image_fingerprint.commands.handle_empty_files import HandleEmptyFiles
 from image_fingerprint.commands.collect_photo_fingerprints import (
     CollectPhotoFingerprints,
 )
@@ -23,6 +24,7 @@ def group_subcommand(
     now: datetime | None = None,
     stream: TextIO | None = None,
     clock: Callable[[], float] | None = None,
+    delete_empty: bool = False,
 ) -> None:
     namer = BuildTimestampedPath()
     moment = now or datetime.now()
@@ -35,6 +37,7 @@ def group_subcommand(
     except FileNotFoundError as error:
         print(f"No such folder: {error}", file=sys.stderr)
         raise SystemExit(1) from None
+    HandleEmptyFiles().call(roots=folders, delete=delete_empty)
     collector = CollectPhotoFingerprints()
     photos = collector.call(folder=base, paths=paths)
     grouper = GroupPhotos()

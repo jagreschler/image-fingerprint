@@ -15,16 +15,16 @@ A command does one job. The class name is a verb, and the method is `call`. Call
 A query answers a question from files or from numbers already in hand. It does not rename a photo or write the cache.
 
 - `src/image_fingerprint/queries/find_jpegs_with_guid_prefix.py`
+- `src/image_fingerprint/queries/find_empty_files.py`
 - `src/image_fingerprint/queries/guid_folder_depth.py`
-- `src/image_fingerprint/queries/read_plan_depth.py`
 
 ## Value object
 
 A value object is a small frozen record passed from one command to another. It has no `call`.
 
-- `src/image_fingerprint/value_objects/file_rename.py`
 - `src/image_fingerprint/value_objects/rename_plan_row.py`
 - `src/image_fingerprint/value_objects/repair_result.py`
+- `src/image_fingerprint/value_objects/empty_files.py`
 
 ## Repository
 
@@ -40,6 +40,7 @@ A presenter turns a result into text or a page a person can read. It does not de
 
 - `src/image_fingerprint/presenters/count_progress.py`
 - `src/image_fingerprint/presenters/render_duplicate_report.py`
+- `src/image_fingerprint/presenters/present_empty_files.py`
 
 ## Entry point
 

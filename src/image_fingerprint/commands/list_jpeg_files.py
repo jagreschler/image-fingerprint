@@ -10,8 +10,20 @@ class ListJpegFiles:
             raise FileNotFoundError(folder)
         paths = []
         for path in root.rglob("*"):
-            if path.is_file() and path.suffix.lower() in JPEG_SUFFIXES:
-                relative = path.relative_to(root).as_posix()
-                paths.append(relative)
+            if not path.is_file():
+                continue
+            if path.suffix.lower() not in JPEG_SUFFIXES:
+                continue
+            if _empty(path):
+                continue
+            relative = path.relative_to(root).as_posix()
+            paths.append(relative)
         paths.sort()
         return tuple(paths)
+
+
+def _empty(path: Path) -> bool:
+    try:
+        return path.stat().st_size == 0
+    except OSError:
+        return False

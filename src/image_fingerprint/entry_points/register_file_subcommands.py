@@ -42,6 +42,11 @@ def register_file_subcommands(*, subcommands: argparse._SubParsersAction) -> Non
         default=DEFAULT_PER_FOLDER,
         help="How many photos belong in one GUID folder. The default is 100.",
     )
+    rename_plan_parser.add_argument(
+        "--delete-empty",
+        action="store_true",
+        help="Delete 0-byte files under each scanned folder.",
+    )
     apply_parser = subcommands.add_parser(
         "apply-renames",
         help="Rename files from a plan CSV and write an undo CSV.",
